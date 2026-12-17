@@ -141,3 +141,43 @@ footer{padding:28px 0;text-align:center;color:#94a3b8}
 /* Payment modal above fixed header */
 .modal{z-index:1200}
 .modal .box{margin-top:76px;max-height:calc(100vh - 96px);overflow:auto}
+
+/* ===== Demo-matched interface polish ===== */
+body{background:#050810;color:#edf2ff}
+h1,h2,h3,.logo{font-family:'Exo 2',Inter,system-ui,sans-serif;letter-spacing:.2px}
+h2{position:relative;display:inline-block;padding-bottom:10px}
+h2::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;border-radius:99px;background:linear-gradient(90deg,#00c2ff,#8b5cf6,#22d3ee);transform:scaleX(0);transform-origin:left;transition:transform .8s ease .25s}
+h2.reveal.in::after{transform:scaleX(1)}
+section{border-bottom:none;border-radius:28px;padding:56px 28px;margin:14px 0}
+section:nth-of-type(even){background:#0a0f24;border:1px solid rgba(34,48,79,.55)}
+header{background:transparent;border-bottom:none;backdrop-filter:none}
+.nav{margin:12px auto 0;background:rgba(13,20,40,.82);border:1px solid #22304f;border-radius:999px;backdrop-filter:blur(14px);box-shadow:0 10px 34px rgba(0,0,0,.35);padding:10px 20px}
+button{background:linear-gradient(90deg,#00c2ff,#8b5cf6);box-shadow:0 6px 22px rgba(0,194,255,.28)}
+button:active{transform:scale(.95)}
+.card{background:linear-gradient(160deg,rgba(18,26,51,.92),rgba(13,20,40,.88));border:1px solid #22304f;border-radius:24px;padding:22px;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.card:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.55);box-shadow:0 18px 42px rgba(0,194,255,.16)}
+.stat{background:linear-gradient(160deg,rgba(18,26,51,.92),rgba(13,20,40,.88));border:1px solid #22304f;border-radius:20px}
+.hero{position:relative}
+.hero::before{content:'';position:absolute;width:420px;height:420px;left:-140px;top:-120px;background:radial-gradient(circle,rgba(0,194,255,.20),transparent 65%);filter:blur(10px);pointer-events:none}
+.hero::after{content:'';position:absolute;width:420px;height:420px;right:-140px;bottom:-140px;background:radial-gradient(circle,rgba(139,92,246,.20),transparent 65%);filter:blur(10px);pointer-events:none}
+.avatar-frame::before{content:'';position:absolute;inset:-16px;border:2px dashed rgba(34,211,238,.55);border-radius:50%;animation:spin 26s linear infinite;pointer-events:none}
+.hero-img{border-radius:50%;aspect-ratio:1;object-fit:cover;border:4px solid #0d1428;box-shadow:0 0 60px rgba(0,194,255,.45)}
+.float-badge{animation:floaty 4.5s ease-in-out infinite}
+.timeline{border-left:none;position:relative;padding-left:34px}
+.timeline::before{content:'';position:absolute;left:10px;top:6px;bottom:6px;width:3px;border-radius:99px;background:linear-gradient(180deg,#00c2ff,#8b5cf6,#22d3ee)}
+.timeline>div{position:relative;background:linear-gradient(160deg,rgba(18,26,51,.92),rgba(13,20,40,.88));border:1px solid #22304f;border-radius:20px;padding:16px 18px}
+.timeline>div::before{content:'';position:absolute;left:-31px;top:20px;width:13px;height:13px;border-radius:50%;background:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.8)}
+.photo-slider img{border-radius:24px;border:2px solid rgba(139,92,246,.6)}
+.skill-bar{height:8px;background:#16203c}
+.skill-fill{background:linear-gradient(90deg,#00c2ff,#8b5cf6,#22d3ee)}
+.reveal{transition:opacity .9s ease,transform .95s cubic-bezier(.22,.8,.3,1)}
+.reveal.rv-up{transform:translateY(58px) scale(.955)}
+.reveal.rv-left{transform:translate(-68px,26px) rotate(-1.4deg)}
+.reveal.rv-right{transform:translate(68px,26px) rotate(1.4deg)}
+.reveal.rv-zoom{transform:translateY(40px) scale(.88)}
+.reveal.in{transform:none}
+.skill-fill{transition:width 1.15s ease .2s}
+.modal .box{background:linear-gradient(160deg,#121a33,#0d1428);border:1px solid #22304f;border-radius:24px}
+.office-wrap{background:linear-gradient(160deg,rgba(18,26,51,.92),rgba(13,20,40,.88));border:1px solid #22304f;border-radius:24px}
+@media (max-width:640px){section{padding:40px 16px}.nav{border-radius:22px}}
+@media (prefers-reduced-motion: reduce){.reveal{transform:none!important;transition:opacity .3s ease}.avatar-frame::before{animation:none}}

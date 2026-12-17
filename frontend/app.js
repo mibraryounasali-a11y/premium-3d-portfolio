@@ -215,10 +215,10 @@ document.addEventListener('DOMContentLoaded', () => {
           if (e.isIntersecting) { e.target.classList.add('in'); }
           else { e.target.classList.remove('in'); }
         });
-      }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+      }, { threshold: 0.05, rootMargin: '0px 0px -10% 0px' });
     }
     const dirs = ['rv-up','rv-left','rv-right','rv-zoom'];
-    document.querySelectorAll('section, .card, .timeline > *, .section-head').forEach((el, i) => {
+    document.querySelectorAll('h2, .card, .skill-item, .timeline > *, .stat, .photo-slider, .office-wrap, .carousel-card, .hero-cta, .about-text > *').forEach((el, i) => {
       if (!el.classList.contains('reveal')) {
         el.classList.add('reveal');
         el.classList.add(el.classList.contains('section-head') ? 'rv-up' : dirs[i % dirs.length]);
