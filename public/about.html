@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | Muhammad Ibrar</title>
+<meta name="description" content="About Muhammad Ibrar, Full Stack Developer, Backend Engineer and Mobile App Developer from Baba Guru Nanak University.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="progress"></div>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><img class="brand-avatar" width="40" height="40" src="assets/avatar-3d.jpg" alt="Muhammad Ibrar avatar"><span class="brand-text"><span class="brand-name">Muhammad Ibrar</span><span class="brand-role">FULL STACK DEVELOPER</span></span></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html#home">Home</a><a href="index.html#office">Office</a><a href="about.html" class="active">About</a><a href="index.html#skills">Skills</a><a href="index.html#services">Services</a><a href="index.html#projects">Projects</a><a href="index.html#experience">Experience</a><a href="contact.html">Contact</a>
+    </nav>
+    <span class="nav-actions"><button class="admin-pill" type="button" onclick="location.href='index.html'">🏠 Home</button><button class="burger" onclick="toggleMenu()" type="button" aria-label="Menu">☰</button></span>
+  </div>
+</header>
+<main>
+  <section id="about" style="padding-top:128px">
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">About Me</p><h2>The Developer Behind The Code</h2><p class="head-sub">Final year BSIT student at Baba Guru Nanak University, building web, backend and mobile products.</p><div class="head-line"></div></div>
+      <div class="about-grid">
+        <div class="about-left">
+          <div class="photo-wrap"><div class="photo-glow"></div><img id="aboutPhoto" loading="lazy" decoding="async" src="assets/photo-formal.png" alt="Muhammad Ibrar, formal photo"></div>
+          <p class="photo-toggle"><button type="button" id="photoFormalBtn" onclick="togglePhoto('formal')">Formal</button> <button class="ghost" type="button" id="photoTradBtn" onclick="togglePhoto('traditional')">Traditional</button></p>
+          <div class="about-stats">
+            <div class="glass stat"><strong id="statProjects">2+</strong><span>Projects</span></div>
+            <div class="glass stat"><strong id="statTechs">30+</strong><span>Technologies</span></div>
+            <div class="glass stat"><strong id="statExp">2</strong><span>Internships</span></div>
+          </div>
+          <div class="glass cv-card" style="margin-top:16px"><p class="cv-emoji">🤖</p><p>Want the short version? Download my CV, generated from this live portfolio data.</p><p><a class="btn" href="assets/cv.pdf" download="Muhammad-Ibrar-CV.pdf">⬇ Download CV (PDF)</a></p></div>
+        </div>
+        <div class="about-right">
+          <div class="about-cards">
+            <div class="glass card about-card"><h3>👋 Introduction</h3><p id="aboutIntro"></p></div>
+            <div class="glass card about-card"><h3>💼 Background</h3><p id="aboutBackground"></p></div>
+            <div class="glass card about-card"><h3>🎯 Interests</h3><p id="aboutInterests"></p></div>
+            <div class="glass card about-card"><h3>💡 Philosophy</h3><p id="aboutPhilosophy"></p></div>
+            <div class="glass card about-card"><h3>🧩 Problem Solving</h3><p id="aboutApproach"></p></div>
+            <div class="glass card about-card"><h3>🚀 Career Objectives</h3><p id="aboutObjectives"></p></div>
+          </div>
+          <div class="glass journey-card"><h3>Developer Journey</h3><div class="journey" id="journeyList"></div></div>
+          <div class="glass journey-card"><h3>Education</h3><p style="color:var(--dim);font-size:14px;margin:8px 0 0">BS Information Technology, Baba Guru Nanak University (BGNU), Roll No. BSITF23E35, Fall 2023 to Spring 2027. CGPA 3.53 up to the 6th semester, 7th semester in progress. A+ grades in System &amp; Network Administration, Computer Networks, Cyber Security and Information Security.</p></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:48px"><p class="hero-cta" style="justify-content:center"><button type="button" onclick="location.href='contact.html'">Contact Me →</button> <button class="ghost" type="button" onclick="location.href='index.html#projects'">See My Projects</button></p></div>
+    </div>
+  </section>
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="social-row" id="socialRow"></div>
+      <p class="footer-name">Muhammad Ibrar · Full Stack Developer</p>
+      <p class="footer-blurb">Full Stack Developer, Backend Engineer and Mobile App Developer. Open to projects, internships and junior developer roles.</p>
+      <button class="back-top-link" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button>
+    </div>
+  </footer>
+</main>
+<button id="topBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+<script src="config.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

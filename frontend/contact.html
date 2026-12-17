@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Us | Muhammad Ibrar</title>
+<meta name="description" content="Contact Muhammad Ibrar for web, backend, database and Flutter mobile app projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="progress"></div>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><img class="brand-avatar" width="40" height="40" src="assets/avatar-3d.jpg" alt="Muhammad Ibrar avatar"><span class="brand-text"><span class="brand-name">Muhammad Ibrar</span><span class="brand-role">FULL STACK DEVELOPER</span></span></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html#home">Home</a><a href="index.html#office">Office</a><a href="about.html">About</a><a href="index.html#skills">Skills</a><a href="index.html#services">Services</a><a href="index.html#projects">Projects</a><a href="index.html#experience">Experience</a><a href="contact.html" class="active">Contact</a>
+    </nav>
+    <span class="nav-actions"><button class="admin-pill" type="button" onclick="location.href='index.html'">🏠 Home</button><button class="burger" onclick="toggleMenu()" type="button" aria-label="Menu">☰</button></span>
+  </div>
+</header>
+<main>
+  <section id="contact" class="alt" style="padding-top:128px">
+    <div id="particles2"></div>
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">Get In Touch</p><h2>Contact Us</h2><p class="head-sub">Send a message here and it lands directly in my inbox, or reach me on any channel. I reply as soon as I can.</p><div class="head-line"></div></div>
+      <div class="contact-grid">
+        <div class="contact-left">
+          <div id="contactLinks"></div>
+          <div class="glass cv-card"><p class="cv-emoji">🤖</p><p>Prefer a quick chat? WhatsApp is the fastest way to reach me for project discussion.</p><p><a class="btn" href="https://wa.me/923069789224" target="_blank" rel="noopener">💬 Chat on WhatsApp</a></p></div>
+          <div class="glass cv-card" style="margin-top:16px"><p class="cv-emoji">⬇</p><p>My CV is generated from this live portfolio data, always up to date.</p><p><a class="btn" href="assets/cv.pdf" download="Muhammad-Ibrar-CV.pdf">Download CV (PDF)</a></p></div>
+        </div>
+        <div class="glass form-card">
+          <form id="contactForm">
+            <div class="form-row">
+              <label>Name<input name="name" required placeholder="Jane Smith"></label>
+              <label>Email<input name="email" type="email" required placeholder="jane@company.com"></label>
+            </div>
+            <label>Subject<input name="subject" placeholder="New project: company website"></label>
+            <label>Message<textarea name="message" rows="6" required placeholder="Tell me about your project, timeline and goals…"></textarea></label>
+            <button type="submit" class="submit-wide">Send Message ✈</button>
+          </form>
+          <p id="contactStatus"></p>
+        </div>
+      </div>
+      <div class="glass brief-card">
+        <h3>Project brief builder</h3>
+        <form id="briefFormPage">
+          <div class="form-row">
+            <label>Your name<input name="name" required></label>
+            <label>Project type
+              <select name="type"><option>Website</option><option>Web application</option><option>Mobile app (Flutter)</option><option>Backend / API</option><option>Database work</option><option>Bug fixing / maintenance</option></select>
+            </label>
+          </div>
+          <label>Project details<textarea name="details" rows="4" required placeholder="What should be built? Features, pages, deadline, budget if known."></textarea></label>
+          <button type="submit">Build my brief</button>
+        </form>
+        <pre id="briefOutput" class="brief-output" hidden></pre>
+        <p><button class="ghost" type="button" id="copyBriefBtn" hidden onclick="copyBrief()">Copy brief</button> <span id="briefStatus"></span></p>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="social-row" id="socialRow"></div>
+      <p class="footer-name">Muhammad Ibrar · Full Stack Developer</p>
+      <p class="footer-blurb">Full Stack Developer, Backend Engineer and Mobile App Developer. Open to projects, internships and junior developer roles.</p>
+      <button class="back-top-link" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button>
+    </div>
+  </footer>
+</main>
+<button id="topBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+<script src="config.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>
