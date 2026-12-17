@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.14"
+  },
+  "description": "Premium futuristic 3D developer portfolio for Muhammad Ibrar with Node.js Express backend, JSON storage, contact inbox and admin manage. Exact local copy of the live hosted portfolio (v3), including the 3D Virtual Office Assistant (Three.js and GSAP are vendored locally in public/js/).",
+  "main": "server.js",
+  "name": "premium-futuristic-3d-developer-portfolio",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "version": "2.0.0"
+}

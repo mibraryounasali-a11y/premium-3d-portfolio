@@ -1,0 +1,5 @@
+node_modules/
+.env
+data/admin.json
+data/settings.json
+data/payments.json

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muhammad Ibrar | Full Stack Developer</title>
+<meta name="description" content="Premium futuristic portfolio of Muhammad Ibrar, Full Stack Developer, Backend Engineer and Mobile App Developer.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="loading"><div class="loader-ring"></div><p>Muhammad Ibrar &middot; Loading portfolio...</p></div>
+<div id="particles"></div>
+<div id="progress"></div>
+<header>
+  <div class="nav">
+    <div class="logo">MI &middot; Portfolio</div>
+    <nav class="nav-links" id="navLinks">
+      <a href="#home">Home</a><a href="#office">3D Office</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+      <a href="#" id="adminNavLink" onclick="openAdmin();return false;">Admin</a>
+    </nav>
+    <button class="ghost" onclick="toggleMenu()" type="button">Menu</button>
+  </div>
+</header>
+<main>
+  <section id="home" class="hero">
+    <div class="hero-text">
+      <p class="pill">Available for work</p>
+      <h1>Hi, I&rsquo;m <span class="grad" id="profileName">Muhammad Ibrar</span></h1>
+      <h2><span id="typing">Full Stack Developer</span><span class="caret">|</span></h2>
+      <p><strong id="profileTitle">Full Stack Developer | Backend Engineer | Mobile App Developer</strong></p>
+      <p id="profileBio">I build modern web applications, powerful backend systems, scalable databases, and cross platform mobile applications.</p>
+      <p class="hero-cta"><button type="button" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">Explore My Work</button> <button class="ghost" type="button" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Let&rsquo;s Work Together</button></p>
+      <div class="hero-stats">
+        <div class="stat"><strong id="statTechs">25+</strong><span>Technologies</span></div>
+        <div class="stat"><strong id="statSkills">27</strong><span>Skills</span></div>
+        <div class="stat"><strong id="statServices">8</strong><span>Services</span></div>
+      </div>
+      <div class="card carousel-card">
+        <div id="carousel"></div>
+        <p class="carousel-controls"><button class="ghost" type="button" onclick="prevSlide()">&#8592; Previous</button> <span id="carouselDots"></span> <button class="ghost" type="button" onclick="nextSlide()">Next &#8594;</button></p>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="avatar-frame">
+        <img class="hero-img" loading="lazy" decoding="async" src="assets/avatar-3d.jpg" alt="3D cartoon avatar of Muhammad Ibrar, navy suit, futuristic background">
+        <span class="float-badge badge-1">Laravel</span>
+        <span class="float-badge badge-2">Flutter</span>
+        <span class="float-badge badge-3">React</span>
+      </div>
+      <p class="caption">3D cartoon avatar, generated from my photo.</p>
+    </div>
+  </section>
+
+  <section id="office">
+    <h2>3D Virtual Office Assistant</h2>
+    <p>Meet my virtual office assistant. He waits at Reception — press <strong>Start Tour</strong> and he will stand up, wave, welcome you in English or Urdu, and walk you through the office.</p>
+    <div class="oa-stage">
+      <div id="office-canvas"></div>
+      <div id="office-bubble" hidden><span id="office-bubble-text">Hello! Press Start Tour and I will welcome you to the office.</span></div>
+      <div class="oa-side-controls">
+        <button id="oa-replay" class="ghost" type="button">Listen Again</button>
+        <button id="oa-mute" class="ghost" type="button" aria-pressed="false">Mute</button>
+      </div>
+      <div id="office-options" aria-live="polite"></div>
+    </div>
+    <div class="oa-panel" id="office-panel">
+      <button id="oa-start" type="button">Start Tour</button>
+      <button id="oa-talk" type="button">Talk to Assistant</button>
+      <button id="oa-skip" class="ghost" type="button">Skip Introduction</button>
+      <button id="oa-restart" class="ghost" type="button">Restart Tour</button>
+      <label class="lang-label">Language
+        <select id="office-lang" aria-label="Assistant language">
+          <option value="en">English</option>
+          <option value="ur">Urdu</option>
+        </select>
+      </label>
+      <input id="oa-text-input" type="text" placeholder="Type where to go: developer, skills, projects, services, contact" hidden>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2>About Me</h2>
+    <div class="about-photos">
+      <div class="photo-slider">
+        <img id="aboutPhoto" loading="lazy" decoding="async" src="assets/photo-formal.png" alt="Muhammad Ibrar, formal photo">
+        <p class="photo-controls"><button type="button" onclick="prevPhoto()">&#8592;</button> <span id="photoDots"></span> <button type="button" onclick="nextPhoto()">&#8594;</button></p>
+        <p><button type="button" onclick="togglePhoto('formal')">Formal photo</button> <button class="ghost" type="button" onclick="togglePhoto('traditional')">Traditional photo</button></p>
+      </div>
+      <div class="about-text">
+        <p id="aboutIntro">I am a Full Stack Developer who works across the whole product: the interface a user touches, the backend that powers it, the database underneath, and the mobile app in their pocket.</p>
+        <p><strong>Professional background:</strong> <span id="aboutBackground"></span></p>
+        <p><strong>Interests:</strong> <span id="aboutInterests"></span></p>
+        <p><strong>Philosophy:</strong> <span id="aboutPhilosophy"></span></p>
+        <p><strong>Approach:</strong> <span id="aboutApproach"></span></p>
+        <p><strong>Career objective:</strong> <span id="aboutObjectives"></span></p>
+        <p><strong>Education:</strong> BS Information Technology, Baba Guru Nanak University, Roll No. BSITF23E35.</p>
+      </div>
+    </div>
+    <h3>Developer journey</h3>
+    <div class="timeline" id="journeyList"></div>
+  </section>
+
+  <section id="skills">
+    <h2>Technical Skills</h2>
+    <p id="skillCount"></p>
+    <p><small>Proficiency is left blank and editable. No levels are assumed.</small></p>
+    <div class="grid" id="skillsList"></div>
+  </section>
+
+  <section id="services">
+    <h2>Services</h2>
+    <div class="grid" id="servicesList"></div>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <p>
+      <button class="filter-btn active" type="button" onclick="setFilter('All Projects', this)">All Projects</button>
+      <button class="filter-btn ghost" type="button" onclick="setFilter('Web Development', this)">Web Development</button>
+      <button class="filter-btn ghost" type="button" onclick="setFilter('Backend Development', this)">Backend Development</button>
+      <button class="filter-btn ghost" type="button" onclick="setFilter('Mobile Applications', this)">Mobile Applications</button>
+      <button class="filter-btn ghost" type="button" onclick="setFilter('Database Projects', this)">Database Projects</button>
+    </p>
+    <div class="grid" id="projectsList"></div>
+  </section>
+
+  <section id="experience">
+    <h2>Experience and Education</h2>
+    <div class="timeline" id="timelineList"></div>
+    
+  </section>
+
+
+  <div class="modal" id="payModal">
+    <div class="box">
+    <button type="button" onclick="closePay()">Close</button>
+    <h2>Pay Advance Securely</h2>
+    <p>Pay your project advance or service fee securely. Choose Bank Transfer, JazzCash or Easypaisa. Your payment status updates here in real time.</p>
+    <div class="grid">
+      <div class="card">
+        <form id="payForm">
+          <label>Service<select name="service" id="payService"></select></label>
+          <label>Amount (PKR)<input name="amount" type="number" min="1" required placeholder="e.g. 5000"></label>
+          <label>Your name<input name="name" required></label>
+          <label>Email<input name="email" type="email" required></label>
+          <label>Mobile<input name="mobile" required placeholder="03xx xxxxxxx"></label>
+          <label>Note (optional)<input name="note" placeholder="Project name or details"></label>
+          <label>Payment method
+            <select name="method" id="payMethod">
+              <option value="bank">Bank Transfer</option>
+              <option value="jazzcash">JazzCash</option>
+              <option value="easypaisa">Easypaisa</option>
+            </select>
+          </label>
+          <button type="submit">Pay Now</button>
+        </form>
+        <p id="payStatus"></p>
+        <div id="payBankBox"></div>
+        <div id="payOrderBox"></div>
+      </div>
+      <div class="card">
+        <p><strong>How it works</strong></p>
+        <p>1. Fill the form and press Pay Now.<br>2. JazzCash and Easypaisa open their secure payment page. Bank Transfer shows account details with your order reference.<br>3. Your status below updates in real time: Pending, Paid, or Under Review.<br>4. Keep your order ID for reference.</p>
+        <p id="payMethodsNote"></p>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <div class="grid">
+      <div class="card">
+        <form id="contactForm">
+          <label>Name<input name="name" required></label>
+          <label>Email<input name="email" type="email" required></label>
+          <label>Subject<input name="subject"></label>
+          <label>Message<textarea name="message" rows="5" required></textarea></label>
+          <button type="submit">Send Message</button>
+        </form>
+        <p id="contactStatus"></p>
+      </div>
+      <div class="card">
+        <p><strong>Contact options</strong></p>
+        <p id="contactLinks">Email: mibraryounasali@gmail.com<br>WhatsApp: 03069789224</p>
+        
+      </div>
+    </div>
+    <h3>Project brief builder</h3>
+    <div class="card">
+      <form id="briefFormPage">
+        <label>Your name<input name="name" required></label>
+        <label>Project type
+          <select name="type"><option>Website</option><option>Web application</option><option>Mobile app (Flutter)</option><option>Backend / API</option><option>Database work</option><option>Bug fixing / maintenance</option></select>
+        </label>
+        <label>Project details<textarea name="details" rows="4" required placeholder="What should be built? Features, pages, deadline, budget if known."></textarea></label>
+        <button type="submit">Build my brief</button>
+      </form>
+      <pre id="briefOutput" class="brief-output" hidden></pre>
+      <p><button class="ghost" type="button" id="copyBriefBtn" hidden onclick="copyBrief()">Copy brief</button> <span id="briefStatus"></span></p>
+    </div>
+  </section>
+  <footer><p>&copy; 2026 Muhammad Ibrar &middot; Premium Futuristic 3D Developer Portfolio &middot; Node.js + Express + JSON</p></footer>
+</main>
+
+<button id="topBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</button>
+
+<div class="modal" id="adminLoginModal"><div class="box"><h2 id="adminLoginTitle">Admin Login</h2><p id="adminLoginHint">Only the portfolio owner can open the dashboard.</p><form id="adminLoginForm"><label>Password<input name="password" type="password" required autocomplete="current-password"></label><p><button type="submit" id="adminLoginBtn">Login</button> <button class="ghost" type="button" onclick="closeModal('adminLoginModal')">Cancel</button></p></form><p id="adminLoginStatus"></p></div></div>
+<div class="modal" id="adminDashModal"><div class="box"><h2>Admin Dashboard</h2><p>You are logged in as admin.</p><p><button type="button" onclick="openModal('inboxModal')">Open Inbox (<span id="inboxCount">0 unread</span>)</button> <button type="button" onclick="openModal('manageModal')">Open Manage</button> <button type="button" onclick="openModal('paymentsModal')">Payments</button> <button type="button" onclick="openModal('paySettingsModal')">Payment Settings</button> <button class="ghost" type="button" onclick="adminLogout()">Logout</button> <button class="ghost" type="button" onclick="closeModal('adminDashModal')">Close</button></p></div></div>
+<div class="modal" id="paymentsModal"><div class="box"><h2>Payments</h2><div id="paymentsList"></div><p><button class="ghost" type="button" onclick="closeModal('paymentsModal')">Close</button></p></div></div>
+<div class="modal" id="paySettingsModal"><div class="box"><h2>Payment Settings</h2><p id="paySettingsStatus"></p>
+<form id="paySettingsForm">
+<h3>Bank Transfer</h3>
+<label>Bank name<input name="bankName"></label>
+<label>Account title<input name="accountTitle"></label>
+<label>Account number<input name="accountNumber"></label>
+<label>IBAN<input name="iban"></label>
+<h3>JazzCash Merchant</h3>
+<label>JazzCash number (manual receive)<input name="jcWalletNumber"></label>
+<label>JazzCash account title<input name="jcWalletTitle"></label>
+<label>Merchant ID (optional, for automatic gateway)<input name="jcMerchantId"></label>
+<label>Merchant password<input name="jcPassword" type="password" placeholder="Leave blank to keep current"></label>
+<label>Integrity salt<input name="jcSalt" type="password" placeholder="Leave blank to keep current"></label>
+<label><input name="jcSandbox" type="checkbox"> Sandbox (test) mode</label>
+<h3>Easypaisa Merchant</h3>
+<label>Easypaisa number (manual receive)<input name="epWalletNumber"></label>
+<label>Easypaisa account title<input name="epWalletTitle"></label>
+<label>Store ID (optional, for automatic gateway)<input name="epStoreId"></label>
+<label>Hash key<input name="epHashKey" type="password" placeholder="Leave blank to keep current"></label>
+<label><input name="epSandbox" type="checkbox"> Sandbox (test) mode</label>
+<p><button type="submit">Save Payment Settings</button> <button class="ghost" type="button" onclick="closeModal('paySettingsModal')">Close</button></p>
+</form></div></div>
+<div class="modal" id="inboxModal"><div class="box"><h2>Inbox</h2><p id="inboxCount2"></p><div id="inboxList"></div><p><button class="ghost" type="button" onclick="closeModal('inboxModal')">Close</button></p></div></div>
+
+<div class="modal" id="manageModal"><div class="box">
+  <h2>Manage</h2><p id="manageStatus"></p>
+  <h3>Edit profile</h3>
+  <form id="profileForm">
+    <input name="name" placeholder="Name">
+    <input name="title" placeholder="Title">
+    <input name="email" placeholder="Email" type="email">
+    <input name="whatsapp" placeholder="WhatsApp number">
+    <input name="university" placeholder="University">
+    <input name="rollNo" placeholder="Roll number">
+    <textarea name="bio" placeholder="Short bio" rows="2"></textarea>
+    <button type="submit">Save profile</button>
+  </form>
+  <h3>Add a project</h3>
+  <form id="projectForm">
+    <input name="title" placeholder="Project title" required>
+    <input name="description" placeholder="Description">
+    <select name="category"><option>Web Development</option><option>Backend Development</option><option>Mobile Applications</option><option>Database Projects</option></select>
+    <input name="link" placeholder="Live demo link (optional)">
+    <input name="technologies" placeholder="Technologies used">
+    <button type="submit">Add project</button>
+  </form>
+  <div id="manageProjects"></div>
+  <h3>Add a skill</h3>
+  <form id="skillForm">
+    <input name="name" placeholder="Skill name" required>
+    <input name="category" placeholder="Category">
+    <input name="description" placeholder="Short description">
+    <input name="proficiency" placeholder="Proficiency, for example 80 (leave blank if not set)">
+    <button type="submit">Add skill</button>
+  </form>
+  <div id="manageSkills"></div>
+  <h3>Add a service</h3>
+  <form id="serviceForm">
+    <input name="title" placeholder="Service title" required>
+    <input name="description" placeholder="Description">
+    <button type="submit">Add service</button>
+  </form>
+  <div id="manageServices"></div>
+  <h3>Saved project briefs</h3>
+  <div id="briefsList"></div>
+  <p><button class="ghost" type="button" onclick="closeModal('manageModal')">Close</button></p>
+</div></div>
+
+<script src="js/gsap.min.js" defer></script>
+<script src="config.js"></script>
+<script src="app.js" defer></script>
+<script type="module" src="js/office.js"></script>
+</body>
+</html>
