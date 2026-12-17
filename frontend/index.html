@@ -5,133 +5,209 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muhammad Ibrar | Full Stack Developer</title>
 <meta name="description" content="Premium futuristic portfolio of Muhammad Ibrar, Full Stack Developer, Backend Engineer and Mobile App Developer.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="loading"><div class="loader-ring"></div><p>Muhammad Ibrar &middot; Loading portfolio...</p></div>
-<div id="particles"></div>
+<div id="loading"><div class="loader-wrap"><div class="loader-ring"></div><img class="loader-avatar" src="assets/avatar-3d.jpg" alt=""></div><p class="loader-text">LOADING PORTFOLIO</p><div class="loader-track"><div class="loader-bar"></div></div></div>
 <div id="progress"></div>
+<div id="cursorRing"></div>
 <header>
   <div class="nav">
-    <div class="logo">MI &middot; Portfolio</div>
+    <a class="brand" href="#home"><img class="brand-avatar" src="assets/avatar-3d.jpg" alt="Muhammad Ibrar avatar"><span class="brand-text"><span class="brand-name">Muhammad Ibrar</span><span class="brand-role">FULL STACK DEVELOPER</span></span></a>
     <nav class="nav-links" id="navLinks">
-      <a href="#home">Home</a><a href="#office">3D Office</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
-      <a href="#" id="adminNavLink" onclick="openAdmin();return false;">Admin</a>
+      <a href="#home">Home</a><a href="#office">Office</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
     </nav>
-    <button class="ghost" onclick="toggleMenu()" type="button">Menu</button>
+    <span class="nav-actions"><button class="admin-pill" id="adminNavLink" type="button" onclick="openAdmin()">🔐 Admin Login</button><button class="burger" onclick="toggleMenu()" type="button" aria-label="Menu">☰</button></span>
   </div>
 </header>
 <main>
   <section id="home" class="hero">
-    <div class="hero-text">
-      <p class="pill">Available for work</p>
-      <h1>Hi, I&rsquo;m <span class="grad" id="profileName">Muhammad Ibrar</span></h1>
-      <h2><span id="typing">Full Stack Developer</span><span class="caret">|</span></h2>
-      <p><strong id="profileTitle">Full Stack Developer | Backend Engineer | Mobile App Developer</strong></p>
-      <p id="profileBio">I build modern web applications, powerful backend systems, scalable databases, and cross platform mobile applications.</p>
-      <p class="hero-cta"><button type="button" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">Explore My Work</button> <button class="ghost" type="button" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Let&rsquo;s Work Together</button></p>
-      <div class="hero-stats">
-        <div class="stat"><strong id="statTechs">30+</strong><span>Technologies</span></div>
-        <div class="stat"><strong id="statSkills">32</strong><span>Skills</span></div>
-        <div class="stat"><strong id="statServices">8</strong><span>Services</span></div>
+    <div class="grid-bg"></div><div class="orb orb-cyan"></div><div class="orb orb-violet"></div><div id="particles"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-text rise">
+        <p class="hero-pill">⚡ AVAILABLE FOR PROJECTS</p>
+        <h1>Hi, I&rsquo;m <span class="neon-text" id="profileName">Muhammad Ibrar</span></h1>
+        <p class="typing-line"><span id="typing">Full Stack Developer</span><span class="caret">|</span></p>
+        <p class="hero-subtitle" id="profileTitle">Full Stack Developer | Backend Engineer | Mobile App Developer</p>
+        <p class="hero-tagline" id="profileBio">I build modern web applications, powerful backend systems, scalable databases, and cross platform mobile applications.</p>
+        <p class="hero-cta"><button type="button" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">Explore My Work →</button> <button class="ghost" type="button" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Let&rsquo;s Work Together</button></p>
+        <p class="hero-micro">Welcome — I&rsquo;m Muhammad, glad you&rsquo;re here.</p>
       </div>
-      <div class="card carousel-card">
-        <div id="carousel"></div>
-        <p class="carousel-controls"><button class="ghost" type="button" onclick="prevSlide()">&#8592; Previous</button> <span id="carouselDots"></span> <button class="ghost" type="button" onclick="nextSlide()">Next &#8594;</button></p>
+      <div class="hero-visual">
+        <div class="avatar-frame">
+          <div class="avatar-glow"></div>
+          <img class="hero-img" loading="lazy" decoding="async" src="assets/avatar-3d.jpg" alt="3D cartoon avatar of Muhammad Ibrar">
+          <span class="float-badge badge-1">&lt;/&gt; PHP</span>
+          <span class="float-badge badge-2">Flutter</span>
+          <span class="float-badge badge-3">{ } APIs</span>
+          <span class="float-badge badge-4">SQL</span>
+          <span class="avatar-pill">3D Avatar · Muhammad Ibrar</span>
+        </div>
       </div>
     </div>
-    <div class="hero-visual">
-      <div class="avatar-frame">
-        <img class="hero-img" loading="lazy" decoding="async" src="assets/avatar-3d.jpg" alt="3D cartoon avatar of Muhammad Ibrar, navy suit, futuristic background">
-        <span class="float-badge badge-1">Laravel</span>
-        <span class="float-badge badge-2">Flutter</span>
-        <span class="float-badge badge-3">React</span>
+    <div class="wrap carousel-wrap">
+      <div class="glass carousel-card">
+        <div id="carousel"></div>
+        <div class="carousel-controls"><button class="circle-btn" type="button" onclick="prevSlide()" aria-label="Previous slide">‹</button> <span id="carouselDots"></span> <button class="circle-btn" type="button" onclick="nextSlide()" aria-label="Next slide">›</button></div>
       </div>
-      <p class="caption">3D cartoon avatar, generated from my photo.</p>
     </div>
   </section>
 
-  <section id="office">
-    <h2>3D Virtual Office Assistant</h2>
-    <p>Meet my virtual office assistant. He waits at Reception — press <strong>Start Tour</strong> and he will stand up, wave, welcome you in English or Urdu, and walk you through the office.</p>
-    <div class="oa-stage">
-      <div id="office-canvas"></div>
-      <div id="office-bubble" hidden><span id="office-bubble-text">Hello! Press Start Tour and I will welcome you to the office.</span></div>
-      <div class="oa-side-controls">
-        <button id="oa-replay" class="ghost" type="button">Listen Again</button>
-        <button id="oa-mute" class="ghost" type="button" aria-pressed="false">Mute</button>
+  <section id="office" class="alt">
+    <div class="grid-bg"></div>
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">Virtual Office</p><h2>Meet Your Virtual Assistant</h2><p class="head-sub">My 3D assistant waits at Reception. Press Start Tour and he will stand up, wave, welcome you in English or Urdu, and walk you through the office.</p><div class="head-line"></div></div>
+      <div class="office-layout">
+        <div class="oa-stage glass">
+          <div id="office-canvas"></div>
+          <div id="office-bubble" hidden><span id="office-bubble-text">Hello! Press Start Tour and I will welcome you to the office.</span></div>
+          <div class="oa-side-controls">
+            <button id="oa-replay" type="button">🔊<span>Listen Again</span></button>
+            <button id="oa-mute" type="button" aria-pressed="false">🔊<span>Mute</span></button>
+          </div>
+          <div id="office-options" aria-live="polite"></div>
+        </div>
+        <div class="oa-side">
+          <div class="glass oa-card">
+            <h3 class="oa-title">Office Destinations</h3>
+            <div class="dest-grid" id="destGrid"></div>
+            <div class="dest-info"><p class="dest-info-name" id="destInfoName">Reception</p><p class="dest-info-text" id="destInfoText">The assistant starts here. Press Start Tour to begin the guided walk through the office.</p><button class="dest-open" type="button" id="destOpenBtn">Open this section →</button></div>
+          </div>
+          <div class="glass oa-card" id="office-panel">
+            <h3 class="oa-title">Talk to the Assistant</h3>
+            <p class="oa-hint">Ask where to go: developer, skills, projects, services or contact. English and Urdu both work.</p>
+            <div class="oa-controls">
+              <button id="oa-start" type="button">👋 Start Tour</button>
+              <button id="oa-talk" type="button">🎤 Talk</button>
+              <button id="oa-skip" class="ghost" type="button">Skip Introduction</button>
+              <button id="oa-restart" class="ghost" type="button">Restart Tour</button>
+            </div>
+            <label class="lang-label">Language
+              <select id="office-lang" aria-label="Assistant language">
+                <option value="en">English</option>
+                <option value="ur">Urdu</option>
+              </select>
+            </label>
+            <input id="oa-text-input" type="text" placeholder="e.g. Show me the projects" hidden>
+          </div>
+        </div>
       </div>
-      <div id="office-options" aria-live="polite"></div>
-    </div>
-    <div class="oa-panel" id="office-panel">
-      <button id="oa-start" type="button">Start Tour</button>
-      <button id="oa-talk" type="button">Talk to Assistant</button>
-      <button id="oa-skip" class="ghost" type="button">Skip Introduction</button>
-      <button id="oa-restart" class="ghost" type="button">Restart Tour</button>
-      <label class="lang-label">Language
-        <select id="office-lang" aria-label="Assistant language">
-          <option value="en">English</option>
-          <option value="ur">Urdu</option>
-        </select>
-      </label>
-      <input id="oa-text-input" type="text" placeholder="Type where to go: developer, skills, projects, services, contact" hidden>
     </div>
   </section>
 
   <section id="about">
-    <h2>About Me</h2>
-    <div class="about-photos">
-      <div class="photo-slider">
-        <img id="aboutPhoto" loading="lazy" decoding="async" src="assets/photo-formal.png" alt="Muhammad Ibrar, formal photo">
-        <p class="photo-controls"><button type="button" onclick="prevPhoto()">&#8592;</button> <span id="photoDots"></span> <button type="button" onclick="nextPhoto()">&#8594;</button></p>
-        <p><button type="button" onclick="togglePhoto('formal')">Formal photo</button> <button class="ghost" type="button" onclick="togglePhoto('traditional')">Traditional photo</button></p>
-      </div>
-      <div class="about-text">
-        <p id="aboutIntro">I am a Full Stack Developer who works across the whole product: the interface a user touches, the backend that powers it, the database underneath, and the mobile app in their pocket.</p>
-        <p><strong>Professional background:</strong> <span id="aboutBackground"></span></p>
-        <p><strong>Interests:</strong> <span id="aboutInterests"></span></p>
-        <p><strong>Philosophy:</strong> <span id="aboutPhilosophy"></span></p>
-        <p><strong>Approach:</strong> <span id="aboutApproach"></span></p>
-        <p><strong>Career objective:</strong> <span id="aboutObjectives"></span></p>
-        <p><strong>Education:</strong> BS Information Technology, Baba Guru Nanak University, Roll No. BSITF23E35.</p>
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">About Me</p><h2>The Developer Behind The Code</h2><p class="head-sub">Final year BSIT student at Baba Guru Nanak University, building web, backend and mobile products.</p><div class="head-line"></div></div>
+      <div class="about-grid">
+        <div class="about-left">
+          <div class="photo-wrap"><div class="photo-glow"></div><img id="aboutPhoto" loading="lazy" decoding="async" src="assets/photo-formal.png" alt="Muhammad Ibrar, formal photo"></div>
+          <p class="photo-toggle"><button type="button" id="photoFormalBtn" onclick="togglePhoto('formal')">Formal</button> <button class="ghost" type="button" id="photoTradBtn" onclick="togglePhoto('traditional')">Traditional</button></p>
+          <div class="about-stats">
+            <div class="glass stat"><strong id="statProjects">2+</strong><span>Projects</span></div>
+            <div class="glass stat"><strong id="statTechs">30+</strong><span>Technologies</span></div>
+            <div class="glass stat"><strong id="statExp">2</strong><span>Internships</span></div>
+          </div>
+        </div>
+        <div class="about-right">
+          <div class="about-cards">
+            <div class="glass card about-card"><h3>👋 Introduction</h3><p id="aboutIntro">I am a Full Stack Developer who works across the whole product: the interface a user touches, the backend that powers it, the database underneath, and the mobile app in their pocket.</p></div>
+            <div class="glass card about-card"><h3>💼 Background</h3><p id="aboutBackground"></p></div>
+            <div class="glass card about-card"><h3>🎯 Interests</h3><p id="aboutInterests"></p></div>
+            <div class="glass card about-card"><h3>💡 Philosophy</h3><p id="aboutPhilosophy"></p></div>
+            <div class="glass card about-card"><h3>🧩 Problem Solving</h3><p id="aboutApproach"></p></div>
+            <div class="glass card about-card"><h3>🚀 Career Objectives</h3><p id="aboutObjectives"></p></div>
+          </div>
+          <div class="glass journey-card"><h3>Developer Journey</h3><div class="journey" id="journeyList"></div></div>
+        </div>
       </div>
     </div>
-    <h3>Developer journey</h3>
-    <div class="timeline" id="journeyList"></div>
   </section>
 
-  <section id="skills">
-    <h2>Technical Skills</h2>
-    <p id="skillCount"></p>
-    <p><small>Skill levels are based on my projects, internships and coursework.</small></p>
-    <div class="grid" id="skillsList"></div>
+  <section id="skills" class="alt">
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">Tech Arsenal</p><h2>Technical Skills Dashboard</h2><p class="head-sub">Tap a category to filter the stack I build with, from languages and frameworks to systems and security.</p><div class="head-line"></div></div>
+      <div class="filter-row" id="skillFilters"></div>
+      <div class="skills-grid" id="skillsList"></div>
+    </div>
   </section>
 
   <section id="services">
-    <h2>Services</h2>
-    <div class="grid" id="servicesList"></div>
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">What I Do</p><h2>Services Built To Ship</h2><p class="head-sub">Ways I can take your idea from brief to a working product.</p><div class="head-line"></div></div>
+      <div class="services-grid" id="servicesList"></div>
+    </div>
   </section>
 
-  <section id="projects">
-    <h2>Projects</h2>
-    <p>
-      <button class="filter-btn active" type="button" onclick="setFilter('All Projects', this)">All Projects</button>
-      <button class="filter-btn ghost" type="button" onclick="setFilter('Web Development', this)">Web Development</button>
-      <button class="filter-btn ghost" type="button" onclick="setFilter('Backend Development', this)">Backend Development</button>
-      <button class="filter-btn ghost" type="button" onclick="setFilter('Mobile Applications', this)">Mobile Applications</button>
-      <button class="filter-btn ghost" type="button" onclick="setFilter('Database Projects', this)">Database Projects</button>
-    </p>
-    <div class="grid" id="projectsList"></div>
+  <section id="projects" class="alt">
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">Portfolio</p><h2>Project Gallery</h2><p class="head-sub">Selected real work: a premium e-commerce platform and this 3D portfolio.</p><div class="head-line"></div></div>
+      <div class="filter-row" id="projectFilters"></div>
+      <div class="projects-grid" id="projectsList"></div>
+    </div>
   </section>
 
   <section id="experience">
-    <h2>Experience and Education</h2>
-    <div class="timeline" id="timelineList"></div>
-    
+    <div class="wrap wrap-narrow">
+      <div class="section-head"><p class="kicker">Journey</p><h2>Experience &amp; Education</h2><p class="head-sub">Education, CodeAlpha internships, certifications and project milestones.</p><div class="head-line"></div></div>
+      <div class="timeline" id="timelineList"></div>
+    </div>
   </section>
 
+  <section id="contact" class="alt">
+    <div id="particles2"></div>
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">Get In Touch</p><h2>Let&rsquo;s Build Something Great</h2><p class="head-sub">Send a message here and it lands directly in my inbox, or reach me on any channel.</p><div class="head-line"></div></div>
+      <div class="contact-grid">
+        <div class="contact-left">
+          <div id="contactLinks"></div>
+          <div class="glass cv-card"><p class="cv-emoji">🤖</p><p>My CV is generated from this live portfolio data, always up to date with my skills, projects and internships.</p><p><a class="btn" href="assets/cv.pdf" download="Muhammad-Ibrar-CV.pdf">⬇ Download CV (PDF)</a></p></div>
+        </div>
+        <div class="glass form-card">
+          <form id="contactForm">
+            <div class="form-row">
+              <label>Name<input name="name" required placeholder="Jane Smith"></label>
+              <label>Email<input name="email" type="email" required placeholder="jane@company.com"></label>
+            </div>
+            <label>Subject<input name="subject" placeholder="New project: company website"></label>
+            <label>Message<textarea name="message" rows="5" required placeholder="Tell me about your project, timeline and goals…"></textarea></label>
+            <button type="submit" class="submit-wide">Send Message ✈</button>
+          </form>
+          <p id="contactStatus"></p>
+        </div>
+      </div>
+      <div class="glass brief-card">
+        <h3>Project brief builder</h3>
+        <form id="briefFormPage">
+          <div class="form-row">
+            <label>Your name<input name="name" required></label>
+            <label>Project type
+              <select name="type"><option>Website</option><option>Web application</option><option>Mobile app (Flutter)</option><option>Backend / API</option><option>Database work</option><option>Bug fixing / maintenance</option></select>
+            </label>
+          </div>
+          <label>Project details<textarea name="details" rows="4" required placeholder="What should be built? Features, pages, deadline, budget if known."></textarea></label>
+          <button type="submit">Build my brief</button>
+        </form>
+        <pre id="briefOutput" class="brief-output" hidden></pre>
+        <p><button class="ghost" type="button" id="copyBriefBtn" hidden onclick="copyBrief()">Copy brief</button> <span id="briefStatus"></span></p>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="wrap footer-inner">
+      <div class="social-row" id="socialRow"></div>
+      <p class="footer-name">Muhammad Ibrar · Full Stack Developer</p>
+      <p class="footer-blurb">Full Stack Developer, Backend Engineer and Mobile App Developer. Open to projects, internships and junior developer roles.</p>
+      <button class="back-top-link" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button>
+    </div>
+  </footer>
+</main>
 
-  <div class="modal" id="payModal">
+<button id="assistantBtn" type="button" onclick="document.getElementById('office').scrollIntoView({behavior:'smooth'})">🤖 Assistant</button>
+<button id="topBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+<div class="modal" id="projectModal"><div class="box project-box"><button class="modal-x" type="button" onclick="closeModal('projectModal')" aria-label="Close">✕</button><div id="projectDetail"></div></div></div>
+
+<div class="modal" id="payModal">
     <div class="box">
     <button type="button" onclick="closePay()">Close</button>
     <h2>Pay Advance Securely</h2>
@@ -173,44 +249,6 @@
     </div>
     </div>
   </div>
-
-  <section id="contact">
-    <h2>Contact</h2>
-    <div class="grid">
-      <div class="card">
-        <form id="contactForm">
-          <label>Name<input name="name" required></label>
-          <label>Email<input name="email" type="email" required></label>
-          <label>Subject<input name="subject"></label>
-          <label>Message<textarea name="message" rows="5" required></textarea></label>
-          <button type="submit">Send Message</button>
-        </form>
-        <p id="contactStatus"></p>
-      </div>
-      <div class="card">
-        <p><strong>Contact options</strong></p>
-        <p id="contactLinks">Email: mibraryounasali@gmail.com<br>WhatsApp: 03069789224</p>
-        
-      </div>
-    </div>
-    <h3>Project brief builder</h3>
-    <div class="card">
-      <form id="briefFormPage">
-        <label>Your name<input name="name" required></label>
-        <label>Project type
-          <select name="type"><option>Website</option><option>Web application</option><option>Mobile app (Flutter)</option><option>Backend / API</option><option>Database work</option><option>Bug fixing / maintenance</option></select>
-        </label>
-        <label>Project details<textarea name="details" rows="4" required placeholder="What should be built? Features, pages, deadline, budget if known."></textarea></label>
-        <button type="submit">Build my brief</button>
-      </form>
-      <pre id="briefOutput" class="brief-output" hidden></pre>
-      <p><button class="ghost" type="button" id="copyBriefBtn" hidden onclick="copyBrief()">Copy brief</button> <span id="briefStatus"></span></p>
-    </div>
-  </section>
-  <footer><p>&copy; 2026 Muhammad Ibrar &middot; Premium Futuristic 3D Developer Portfolio &middot; Node.js + Express + JSON</p></footer>
-</main>
-
-<button id="topBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</button>
 
 <div class="modal" id="adminLoginModal"><div class="box"><h2 id="adminLoginTitle">Admin Login</h2><p id="adminLoginHint">Only the portfolio owner can open the dashboard.</p><form id="adminLoginForm"><label>Password<input name="password" type="password" required autocomplete="current-password"></label><p><button type="submit" id="adminLoginBtn">Login</button> <button class="ghost" type="button" onclick="closeModal('adminLoginModal')">Cancel</button></p></form><p id="adminLoginStatus"></p></div></div>
 <div class="modal" id="adminDashModal"><div class="box"><h2>Admin Dashboard</h2><p>You are logged in as admin.</p><p><button type="button" onclick="openModal('inboxModal')">Open Inbox (<span id="inboxCount">0 unread</span>)</button> <button type="button" onclick="openModal('manageModal')">Open Manage</button> <button type="button" onclick="openModal('paymentsModal')">Payments</button> <button type="button" onclick="openModal('paySettingsModal')">Payment Settings</button> <button class="ghost" type="button" onclick="adminLogout()">Logout</button> <button class="ghost" type="button" onclick="closeModal('adminDashModal')">Close</button></p></div></div>

@@ -24,23 +24,24 @@ function typeLoop() {
   if (!el) return;
   const word = words[wordIndex];
   el.textContent = word.slice(0, charIndex);
-  if (!deleting) { charIndex++; if (charIndex > word.length) { deleting = true; setTimeout(typeLoop, 1200); return; } }
+  if (!deleting) { charIndex++; if (charIndex > word.length) { deleting = true; setTimeout(typeLoop, 1400); return; } }
   else { charIndex--; if (charIndex === 0) { deleting = false; wordIndex = (wordIndex + 1) % words.length; } }
-  setTimeout(typeLoop, deleting ? 40 : 90);
+  setTimeout(typeLoop, deleting ? 32 : 62);
 }
 
 // Hero carousel: 3 slides
 const slides = [
-  { title: 'Full Stack Web Development', text: 'Complete websites, frontend and backend together.' },
-  { title: 'Backend and Database Development', text: 'Secure APIs, authentication and well designed databases.' },
-  { title: 'Flutter Mobile Application Development', text: 'Cross platform Android and iOS apps with Flutter and Dart.' }
+  { title: 'Full Stack Web Development', text: 'Complete websites with frontend and backend built together, from interface to database.', hue: '#00c2ff', tags: ['React', 'Laravel', 'Django', 'REST APIs'] },
+  { title: 'Backend & Database Development', text: 'Secure APIs, authentication and well designed databases that scale with your product.', hue: '#8b5cf6', tags: ['MySQL', 'PostgreSQL', 'Firestore', 'Auth'] },
+  { title: 'Flutter Mobile App Development', text: 'Cross platform Android and iOS apps with Flutter and Dart, one codebase for both.', hue: '#22d3ee', tags: ['Flutter', 'Dart', 'Android', 'iOS'] }
 ];
 let slideIndex = 0;
 function showSlide() {
   const el = document.getElementById('carousel');
-  if (el) el.innerHTML = '<h3>' + esc(slides[slideIndex].title) + '</h3><p>' + esc(slides[slideIndex].text) + '</p>';
+  const sl = slides[slideIndex];
+  if (el) el.innerHTML = '<div class="carousel-slide"><div class="slide-num" style="background:linear-gradient(135deg,' + sl.hue + ',#8b5cf6);box-shadow:0 0 24px ' + sl.hue + '66">' + (slideIndex + 1) + '</div><div><p class="slide-title">' + esc(sl.title) + '</p><p class="slide-text">' + esc(sl.text) + '</p><div class="slide-tags">' + sl.tags.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div></div></div>';
   const dots = document.getElementById('carouselDots');
-  if (dots) dots.innerHTML = slides.map((_, i) => '<button type="button" class="dot' + (i === slideIndex ? ' active' : '') + '" onclick="goSlide(' + i + ')" aria-label="Slide ' + (i + 1) + '">&#9679;</button>').join('');
+  if (dots) dots.innerHTML = slides.map((_, i) => '<span class="dot' + (i === slideIndex ? ' active' : '') + '" onclick="goSlide(' + i + ')" role="button" aria-label="Slide ' + (i + 1) + '"></span>').join('');
 }
 function goSlide(i) { slideIndex = i; showSlide(); }
 function nextSlide() { slideIndex = (slideIndex + 1) % slides.length; showSlide(); }
@@ -57,8 +58,9 @@ function showPhoto() {
   if (!img) return;
   img.src = photos[photoIndex].src;
   img.alt = photos[photoIndex].alt;
-  const dots = document.getElementById('photoDots');
-  if (dots) dots.innerHTML = photos.map((p, i) => '<button type="button" class="dot' + (i === photoIndex ? ' active' : '') + '" onclick="goPhoto(' + i + ')" aria-label="' + esc(p.label) + '">&#9679;</button>').join('');
+  const fb = document.getElementById('photoFormalBtn'), tb = document.getElementById('photoTradBtn');
+  if (fb) fb.className = photoIndex === 0 ? '' : 'ghost';
+  if (tb) tb.className = photoIndex === 1 ? '' : 'ghost';
 }
 function goPhoto(i) { photoIndex = i; showPhoto(); }
 function nextPhoto() { photoIndex = (photoIndex + 1) % photos.length; showPhoto(); }
@@ -75,54 +77,103 @@ async function loadPortfolio() {
 function renderProfile() {
   const p = portfolio.profile || {};
   document.getElementById('profileName').textContent = p.name || 'Muhammad Ibrar';
-  document.getElementById('profileTitle').textContent = p.title || '';
+  document.getElementById('profileTitle').textContent = p.title || 'Full Stack Developer | Backend Engineer | Mobile App Developer';
   document.getElementById('profileBio').textContent = p.bio || p.tagline || '';
-  document.getElementById('statTechs').textContent = p.statTechs || '25+';
-  document.getElementById('statSkills').textContent = String((portfolio.skills || []).length);
-  document.getElementById('statServices').textContent = String((portfolio.services || []).length);
+  document.getElementById('statProjects').textContent = p.statProjects || '2+';
+  document.getElementById('statTechs').textContent = p.statTechs || '30+';
+  document.getElementById('statExp').textContent = p.statExp || '2';
   document.getElementById('aboutIntro').textContent = p.aboutIntro || '';
   document.getElementById('aboutBackground').textContent = p.aboutBackground || '';
   document.getElementById('aboutInterests').textContent = p.interests || '';
   document.getElementById('aboutPhilosophy').textContent = p.philosophy || '';
   document.getElementById('aboutApproach').textContent = p.approach || '';
   document.getElementById('aboutObjectives').textContent = p.objectives || '';
-  const links = document.getElementById('contactLinks');
-  const email = p.email || '';
-  const wa = p.whatsapp || '';
-  const waDigits = wa.replace(/\D/g, '');
-  links.innerHTML = 'Email: ' + (email ? '<a href="mailto:' + esc(email) + '">' + esc(email) + '</a>' : 'add your email in Manage') +
-    '<br>WhatsApp: ' + (wa ? '<a href="https://wa.me/' + (waDigits.startsWith('0') ? '92' + waDigits.slice(1) : waDigits) + '" target="_blank" rel="noopener">' + esc(wa) + '</a>' : 'add your number in Manage') +
-    (p.linkedin ? '<br>LinkedIn: <a href="' + esc(p.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a>' : '') +
-    (p.github ? '<br>GitHub: <a href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub</a>' : '') +
-    (p.fiverr ? '<br>Fiverr: <a href="' + esc(p.fiverr) + '" target="_blank" rel="noopener">Fiverr</a>' : '') +
-    (p.cvUrl ? '<br>CV: <a href="' + esc(p.cvUrl) + '" target="_blank" rel="noopener">Download CV (PDF)</a>' : '');
+  const email = p.email || 'mibraryounasali@gmail.com';
+  const wa = p.whatsapp || '03069789224';
+  const waDigits = wa.replace(/[^0-9]/g, '');
+  const waLink = 'https://wa.me/' + (waDigits.startsWith('0') ? '92' + waDigits.slice(1) : waDigits);
+  const li = p.linkedin || 'https://www.linkedin.com/in/m-ibrar-younas-ali-58ab45352';
+  const gh = p.github || 'https://github.com/mibraryounasali-a11y';
+  const channels = [
+    ['✉️', 'Email', email, 'mailto:' + email],
+    ['💬', 'WhatsApp', wa, waLink],
+    ['💼', 'LinkedIn', 'linkedin.com/in/m-ibrar-younas-ali-58ab45352', li],
+    ['🐙', 'GitHub', 'github.com/mibraryounasali-a11y', gh]
+  ];
+  if (p.fiverr) channels.push(['🟢', 'Fiverr', p.fiverr, p.fiverr]);
+  document.getElementById('contactLinks').innerHTML = channels.map((c) =>
+    '<a class="glass channel-card" href="' + esc(c[3]) + '" target="_blank" rel="noopener"><span class="channel-icon">' + c[0] + '</span><span><span class="channel-label">' + c[1] + '</span><br><span class="channel-value">' + esc(c[2]) + '</span></span><span class="channel-arrow">→</span></a>'
+  ).join('');
+  const sr = document.getElementById('socialRow');
+  if (sr) sr.innerHTML = channels.map((c) => '<a href="' + esc(c[3]) + '" target="_blank" rel="noopener" aria-label="' + c[1] + '">' + c[0] + '</a>').join('');
 }
 
+let skillFilter = 'All';
 function renderSkills() {
-  const wrap = document.getElementById('skillsList');
-  const cats = {};
-  (portfolio.skills || []).forEach((s) => { (cats[s.category || 'Other'] = cats[s.category || 'Other'] || []).push(s); });
-  wrap.innerHTML = Object.keys(cats).map((cat) => '<div class="card"><h3>' + esc(cat) + '</h3>' + cats[cat].map((s) =>
-    '<div class="skill-item"><strong>' + esc(s.name) + '</strong><br><small>' + esc(s.description || '') + '</small>' + (s.level == null || s.level === '' ? '' : '<div class="skill-bar"><div class="skill-fill" data-level="' + esc(s.level) + '" style="--lvl:' + esc(s.level) + '%"></div></div><small>Proficiency: ' + esc(s.level) + '%</small>') + '</div>'
-  ).join('') + '</div>').join('');
-  document.querySelectorAll('.skill-fill').forEach((el) => { el.style.setProperty('--lvl', (el.dataset.level ? el.dataset.level : '12') + '%'); });
-  document.getElementById('skillCount').textContent = 'Skills loaded: ' + (portfolio.skills || []).length + ' in ' + Object.keys(cats).length + ' categories.';
+  const skills = portfolio.skills || [];
+  const cats = ['All'].concat([...new Set(skills.map((s) => s.category || 'Other'))]);
+  const fr = document.getElementById('skillFilters');
+  if (fr) fr.innerHTML = cats.map((c) => '<button type="button" class="filter-btn' + (c === skillFilter ? ' active' : '') + '" onclick="setSkillFilter(\'' + esc(c).replace(/'/g, '') + '\')">' + esc(c) + '</button>').join('');
+  const list = skills.filter((s) => skillFilter === 'All' || (s.category || 'Other') === skillFilter);
+  document.getElementById('skillsList').innerHTML = list.map((s) => {
+    const lvl = (s.level == null || s.level === '') ? null : Number(s.level);
+    const initials = (s.name || '?').replace(/[^A-Za-z+#]/g, '').slice(0, 2).toUpperCase() || '?';
+    return '<div class="glass card skill-card"><div class="skill-head"><span class="skill-badge">' + esc(initials) + '</span><span><span class="skill-name">' + esc(s.name) + '</span><br><span class="skill-cat">' + esc(s.category || '') + '</span></span></div><p class="skill-desc">' + esc(s.description || '') + '</p>' +
+      (lvl == null ? '' : '<div class="skill-bar-row"><span class="lbl">Proficiency</span><span class="pct">' + lvl + '%</span></div><div class="skill-bar"><div class="skill-fill" style="width:' + lvl + '%"></div></div>') + '</div>';
+  }).join('');
+  if (window.__setupReveal) window.__setupReveal();
 }
+function setSkillFilter(c) { skillFilter = c; renderSkills(); }
 
 function renderServices() {
-  document.getElementById('servicesList').innerHTML = (portfolio.services || []).map((s) =>
-    '<div class="card glow" style="border-top:3px solid ' + esc(s.hue || '#22d3ee') + '"><div class="service-icon">' + esc(s.icon || '✦') + '</div><h3>' + esc(s.title) + '</h3><p>' + esc(s.description) + '</p><button type="button" onclick="document.getElementById(\'contact\').scrollIntoView({behavior:\'smooth\'})">Ask about this service</button> <button type="button" onclick="openPay(\'' + esc(s.title).replace(/'/g, '') + '\')">Pay Advance</button></div>'
-  ).join('');
+  document.getElementById('servicesList').innerHTML = (portfolio.services || []).map((s, i) => {
+    const hue = s.hue || '#00c2ff';
+    return '<div class="glass card service-card"><div class="service-icon" style="background:linear-gradient(135deg,' + hue + '33,' + hue + '11);border:1px solid ' + hue + '55;box-shadow:0 8px 24px ' + hue + '33;animation-delay:' + (i * 0.35) + 's">' + esc(s.icon || '✦') + '</div><h3>' + esc(s.title) + '</h3><p>' + esc(s.description) + '</p><div class="service-btns"><button type="button" style="background:linear-gradient(90deg,' + hue + ',#8b5cf6)" onclick="document.getElementById(\'contact\').scrollIntoView({behavior:\'smooth\'})">Start a Project →</button><button type="button" class="btn-pay" onclick="openPay(\'' + esc(s.title).replace(/'/g, '') + '\')">💳 Pay Advance</button></div></div>';
+  }).join('');
 }
 
+const CAT_ART = { 'E-Commerce': ['🛍️', '#f59e0b'], 'Web Application': ['✨', '#00c2ff'], 'Web Development': ['🌐', '#00c2ff'], 'Backend Development': ['🖥️', '#8b5cf6'], 'Mobile Applications': ['📱', '#22d3ee'], 'Database Projects': ['🗄️', '#34d399'] };
 function renderProjects() {
-  const list = (portfolio.projects || []).filter((p) => filter === 'All Projects' || (p.category || '') === filter);
+  const projects = portfolio.projects || [];
+  const cats = ['All Projects'].concat([...new Set(projects.map((p) => p.category || 'Web Application'))]);
+  const fr = document.getElementById('projectFilters');
+  if (fr) fr.innerHTML = cats.map((c) => '<button type="button" class="filter-btn' + (c === filter ? ' active' : '') + '" onclick="setFilter(\'' + esc(c).replace(/'/g, '') + '\', this)">' + esc(c) + '</button>').join('');
+  const list = projects.filter((p) => filter === 'All Projects' || (p.category || '') === filter);
   const wrap = document.getElementById('projectsList');
   if (!list.length) {
-    wrap.innerHTML = '<div class="card"><p><strong>Projects coming soon.</strong></p><p>No completed projects are shown here yet, so no fictional work is presented as mine. Add real projects from Manage and they will appear here.</p></div>';
+    wrap.innerHTML = '<div class="glass card" style="text-align:center;padding:40px"><p style="font-size:48px;margin:0">🚀</p><h3>Projects are on the way</h3><p>No completed projects are shown here yet, so no fictional work is presented as mine.</p><p><button type="button" onclick="document.getElementById(\'contact\').scrollIntoView({behavior:\'smooth\'})">Start Your Project →</button></p></div>';
     return;
   }
-  wrap.innerHTML = list.map((p) => '<div class="card"><h3>' + esc(p.title || '') + '</h3><p>' + esc(p.description || '') + '</p><p><small>' + esc(p.technologies || '') + '</small></p>' + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">Live Demo</a> ' : '') + (p.github ? '<a href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub</a>' : '') + '</div>').join('');
+  wrap.innerHTML = list.map((p) => {
+    const art = CAT_ART[p.category] || ['✨', '#00c2ff'];
+    const techs = String(p.technologies || p.tech || '').split(',').map((t) => t.trim()).filter(Boolean).slice(0, 4);
+    const demo = p.demoUrl || p.link || '';
+    const gh = p.githubUrl || p.github || '';
+    return '<div class="glass card project-card"><button type="button" class="project-art" style="background:linear-gradient(135deg,' + art[1] + '30,transparent 60%),var(--surface2)" onclick="openProject(\'' + esc(p.id) + '\')" aria-label="Open ' + esc(p.title) + ' details"><span>' + art[0] + '</span></button><div class="project-body"><span class="project-cat" style="color:' + art[1] + '">' + esc(p.category || '') + '</span><h3>' + esc(p.title || '') + '</h3><p class="project-desc">' + esc(p.description || '') + '</p><div class="tech-chips">' + techs.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div></div><div class="project-foot">' +
+      (demo ? '<a class="btn" href="' + esc(demo) + '" target="_blank" rel="noopener">Live Demo</a>' : '') +
+      (gh ? '<a class="btn ghost" href="' + esc(gh) + '" target="_blank" rel="noopener">GitHub</a>' : '') +
+      '<button type="button" class="ghost" onclick="openProject(\'' + esc(p.id) + '\')">Details</button></div></div>';
+  }).join('');
+  if (window.__setupReveal) window.__setupReveal();
+}
+function openProject(id) {
+  const p = (portfolio.projects || []).find((x) => String(x.id) === String(id));
+  if (!p) return;
+  const art = CAT_ART[p.category] || ['✨', '#00c2ff'];
+  const techs = String(p.technologies || p.tech || '').split(',').map((t) => t.trim()).filter(Boolean);
+  const demo = p.demoUrl || p.link || '';
+  const gh = p.githubUrl || p.github || '';
+  document.getElementById('projectDetail').innerHTML =
+    '<span class="project-cat" style="color:' + art[1] + '">' + esc(p.category || '') + '</span>' +
+    '<h2 style="font-size:24px;font-weight:800;margin:8px 0 0">' + esc(p.title || '') + '</h2>' +
+    '<p style="color:var(--dim);margin-top:16px">' + esc(p.description || '') + '</p>' +
+    '<p style="font-size:11px;text-transform:uppercase;color:var(--dim);margin-top:20px">Technologies</p><div class="tech-chips">' + techs.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div>' +
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px">' +
+    (demo ? '<a class="btn" href="' + esc(demo) + '" target="_blank" rel="noopener">Open Live Demo</a>' : '') +
+    (gh ? '<a class="btn ghost" href="' + esc(gh) + '" target="_blank" rel="noopener">View on GitHub</a>' : '') +
+    (!demo && !gh ? '<button type="button" onclick="closeModal(\'projectModal\');document.getElementById(\'contact\').scrollIntoView({behavior:\'smooth\'})">Ask me about this project</button>' : '') +
+    '</div>';
+  openModal('projectModal');
 }
 
 function setFilter(f, btn) {
@@ -132,18 +183,59 @@ function setFilter(f, btn) {
   renderProjects();
 }
 
+const KIND_ICON = { Education: '🎓', Experience: '💼', Projects: '🧑‍💻', Certification: '📜', Achievement: '🏆' };
 function renderTimeline() {
   document.getElementById('timelineList').innerHTML = (portfolio.timeline || []).map((t) =>
-    '<div><strong>' + esc(t.title) + '</strong> <span class="period">' + esc(t.period || '') + ' &middot; ' + esc(t.org || '') + ' &middot; ' + esc(t.kind || '') + '</span><p>' + esc(t.description) + '</p></div>'
+    '<div class="timeline-item"><span class="timeline-node">' + (KIND_ICON[t.kind] || '💼') + '</span><div class="glass timeline-card"><div class="timeline-top"><span class="timeline-kind">' + esc(t.kind || '') + '</span><span class="period-pill">' + esc(t.period || '') + '</span></div><h3>' + esc(t.title) + '</h3><p class="timeline-org">' + esc(t.org || '') + '</p><p class="desc">' + esc(t.description) + '</p></div></div>'
   ).join('');
 }
 
 function renderJourney() {
   const el = document.getElementById('journeyList');
   if (!el) return;
-  el.innerHTML = (portfolio.timeline || []).map((t) =>
-    '<div><strong>' + esc(t.title) + '</strong><p>' + esc(t.description) + '</p></div>'
+  el.innerHTML = (portfolio.timeline || []).slice(0, 4).map((t) =>
+    '<div class="journey-item"><span class="journey-dot"></span><div><h4>' + esc(t.title) + ' <span>· ' + esc(t.kind || '') + '</span></h4><p>' + esc(t.org || '') + ' — ' + esc(t.period || '') + '</p></div></div>'
   ).join('');
+}
+
+const DESTINATIONS = [
+  ['Reception', 'office', 'The assistant starts here. Press Start Tour to begin the guided walk through the office.'],
+  ['Developer Office', 'about', 'Meet the developer: background, philosophy and career objectives.'],
+  ['Skills Laboratory', 'skills', '32 skills across 7 categories, from languages and frameworks to systems and security.'],
+  ['Project Showcase', 'projects', 'Real projects: this 3D portfolio and the LUXE-AURELIA fashion e-commerce platform.'],
+  ['Services Department', 'services', 'Web, backend, database and mobile services, with Pay Advance for project deposits.'],
+  ['Meeting Room', 'contact', 'Discuss your project: send a message or reach me on WhatsApp, email, LinkedIn or GitHub.']
+];
+function initDestinations() {
+  const grid = document.getElementById('destGrid');
+  if (!grid) return;
+  grid.innerHTML = DESTINATIONS.map((d, i) => '<button type="button" class="dest-btn' + (i === 0 ? ' active' : '') + '" onclick="pickDestination(' + i + ')">' + d[0] + '</button>').join('');
+  pickDestination(0);
+}
+function pickDestination(i) {
+  const d = DESTINATIONS[i];
+  document.querySelectorAll('.dest-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+  document.getElementById('destInfoName').textContent = d[0];
+  document.getElementById('destInfoText').textContent = d[2];
+  document.getElementById('destOpenBtn').onclick = () => { const el = document.getElementById(d[1]); if (el) el.scrollIntoView({ behavior: 'smooth' }); };
+}
+function initParticles() {
+  ['particles', 'particles2'].forEach((id) => {
+    const box = document.getElementById(id);
+    if (!box) return;
+    let html = '';
+    for (let i = 0; i < 26; i++) {
+      const size = (1.5 + Math.random() * 2).toFixed(1);
+      const color = i % 2 ? '#8b5cf6' : '#22d3ee';
+      html += '<span style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;width:' + size + 'px;height:' + size + 'px;background:' + color + ';animation-duration:' + (5 + Math.random() * 5).toFixed(1) + 's"></span>';
+    }
+    box.innerHTML = html;
+  });
+}
+function initCursor() {
+  const ring = document.getElementById('cursorRing');
+  if (!ring || !window.matchMedia('(pointer:fine)').matches) return;
+  window.addEventListener('mousemove', (e) => { ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }, { passive: true });
 }
 
 async function loadMessages() {
@@ -202,35 +294,35 @@ function toggleMenu() { document.getElementById('navLinks').classList.toggle('op
 
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => { const l = document.getElementById('loading'); if (l) l.style.display = 'none'; }, 700);
-  typeLoop(); showSlide(); setInterval(nextSlide, 5000); showPhoto();
+  typeLoop(); showSlide(); setInterval(nextSlide, 5200); showPhoto();
   loadPortfolio();
   // Scroll reveal animations: sections and cards animate every time
   // they enter the viewport (scroll down or back up), with varied
   // directions. Transform/opacity only, so scrolling stays smooth.
   function initReveal() {
-    const SEL = 'h2, .card, .skill-item, .timeline > *, .stat, .photo-slider, .office-wrap, .carousel-card, .hero-cta, .about-text > *';
+    const SEL = '.section-head, .card, .timeline-item, .stat, .photo-wrap, .oa-stage, .oa-card, .carousel-card, .journey-card, .channel-card, .cv-card, .form-card, .brief-card, .footer-inner';
     const dirs = ['rv-up','rv-left','rv-right','rv-zoom'];
     document.querySelectorAll(SEL).forEach((el, i) => {
       if (!el.classList.contains('reveal')) {
         el.classList.add('reveal');
         el.classList.add(dirs[i % dirs.length]);
-        el.style.transitionDelay = ((i % 4) * 70) + 'ms';
+        el.style.setProperty('--rd', ((i % 8) * 55) + 'ms');
       }
     });
     const check = () => {
       const vh = window.innerHeight;
       document.querySelectorAll('.reveal').forEach((el) => {
         const r = el.getBoundingClientRect();
-        const inView = r.top < vh * 0.92 && r.bottom > vh * 0.04;
+        const inView = r.top < vh * 0.9 && r.bottom > vh * 0.05;
         const fullyOut = r.bottom <= 0 || r.top >= vh;
         if (inView) {
           if (!el.classList.contains('in')) {
             el.classList.add('in');
-            el.querySelectorAll('.skill-fill').forEach((f) => { f.style.width = (f.dataset.level || 0) + '%'; });
+            el.querySelectorAll('.skill-fill').forEach((f) => { f.style.transform = 'scaleX(1)'; });
           }
         } else if (fullyOut && el.classList.contains('in')) {
           el.classList.remove('in');
-          el.querySelectorAll('.skill-fill').forEach((f) => { f.style.width = '0%'; });
+          el.querySelectorAll('.skill-fill').forEach((f) => { f.style.transform = 'scaleX(0)'; });
         }
       });
     };
@@ -246,13 +338,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   window.__setupReveal = initReveal;
   window.__setupReveal();
+  initDestinations(); initParticles(); initCursor();
   window.addEventListener('scroll', () => {
     const h = document.documentElement;
     const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
     const prog = document.getElementById('progress');
     if (prog) prog.style.width = pct + '%';
     const topBtn = document.getElementById('topBtn');
-    if (topBtn) topBtn.style.display = h.scrollTop > 400 ? 'block' : 'none';
+    if (topBtn) topBtn.style.display = h.scrollTop > 600 ? 'block' : 'none';
     document.querySelectorAll('.nav-links a[href^="#"]').forEach((a) => {
       const sec = document.querySelector(a.getAttribute('href'));
       if (sec && sec.offsetTop <= h.scrollTop + 120 && sec.offsetTop + sec.offsetHeight > h.scrollTop + 120) a.classList.add('active');
