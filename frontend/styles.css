@@ -181,3 +181,20 @@ button:active{transform:scale(.95)}
 .office-wrap{background:linear-gradient(160deg,rgba(18,26,51,.92),rgba(13,20,40,.88));border:1px solid #22304f;border-radius:24px}
 @media (max-width:640px){section{padding:40px 16px}.nav{border-radius:22px}}
 @media (prefers-reduced-motion: reduce){.reveal{transform:none!important;transition:opacity .3s ease}.avatar-frame::before{animation:none}}
+
+/* ===== Cards: distinct borders + clean alignment ===== */
+.grid{align-items:stretch;gap:20px}
+.card{position:relative;border:1.5px solid #2b3d66;border-radius:22px;padding:22px;display:flex;flex-direction:column;height:100%;background:linear-gradient(165deg,rgba(20,29,56,.96),rgba(11,17,34,.94));box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.card::before{content:'';position:absolute;inset:0;border-radius:22px;padding:1.5px;background:linear-gradient(140deg,rgba(0,194,255,.55),rgba(139,92,246,.35) 45%,rgba(34,211,238,.12));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card:hover,.card.reveal.in:hover{border-color:rgba(34,211,238,.75);box-shadow:0 20px 46px rgba(0,194,255,.20),inset 0 1px 0 rgba(255,255,255,.06)}
+.card h3{margin-top:0}
+.card p{flex:1}
+.card .service-icon{width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px;border-radius:14px;background:rgba(0,194,255,.10);border:1px solid rgba(0,194,255,.35);margin-bottom:12px}
+.card button{margin-top:auto;align-self:flex-start}
+.card button + button{margin-top:10px}
+#servicesGrid .card button{align-self:stretch;text-align:center}
+.skill-item{border:1.5px solid #2b3d66;border-radius:16px;padding:12px 14px;background:rgba(13,20,40,.75)}
+.stat{border:1.5px solid #2b3d66}
+.timeline>div{border:1.5px solid #2b3d66}
+#projectsGrid .card{min-height:220px}
+@media (max-width:640px){.grid{gap:14px}.card{padding:18px}}
