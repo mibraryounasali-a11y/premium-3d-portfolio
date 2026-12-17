@@ -103,7 +103,7 @@ function renderSkills() {
   const cats = {};
   (portfolio.skills || []).forEach((s) => { (cats[s.category || 'Other'] = cats[s.category || 'Other'] || []).push(s); });
   wrap.innerHTML = Object.keys(cats).map((cat) => '<div class="card"><h3>' + esc(cat) + '</h3>' + cats[cat].map((s) =>
-    '<div class="skill-item"><strong>' + esc(s.name) + '</strong><br><small>' + esc(s.description || '') + '</small>' + (s.level == null || s.level === '' ? '' : '<div class="skill-bar"><div class="skill-fill" data-level="' + esc(s.level) + '"></div></div><small>Proficiency: ' + esc(s.level) + '%</small>') + '</div>'
+    '<div class="skill-item"><strong>' + esc(s.name) + '</strong><br><small>' + esc(s.description || '') + '</small>' + (s.level == null || s.level === '' ? '' : '<div class="skill-bar"><div class="skill-fill" data-level="' + esc(s.level) + '" style="--lvl:' + esc(s.level) + '%"></div></div><small>Proficiency: ' + esc(s.level) + '%</small>') + '</div>'
   ).join('') + '</div>').join('');
   document.querySelectorAll('.skill-fill').forEach((el) => { el.style.setProperty('--lvl', (el.dataset.level ? el.dataset.level : '12') + '%'); });
   document.getElementById('skillCount').textContent = 'Skills loaded: ' + (portfolio.skills || []).length + ' in ' + Object.keys(cats).length + ' categories.';
@@ -208,36 +208,41 @@ document.addEventListener('DOMContentLoaded', () => {
   // they enter the viewport (scroll down or back up), with varied
   // directions. Transform/opacity only, so scrolling stays smooth.
   function initReveal() {
-    if (!('IntersectionObserver' in window)) {
-      document.querySelectorAll('h2, .card, .skill-item, .timeline > *, .stat, .photo-slider, .office-wrap, .carousel-card, .hero-cta, .about-text > *').forEach((el) => el.classList.add('reveal', 'in'));
-      return;
-    }
-    if (!window.__revealObs) {
-      window.__revealObs = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) { e.target.classList.add('in'); }
-          else { e.target.classList.remove('in'); }
-        });
-      }, { threshold: 0.05, rootMargin: '0px 0px -10% 0px' });
-    }
+    const SEL = 'h2, .card, .skill-item, .timeline > *, .stat, .photo-slider, .office-wrap, .carousel-card, .hero-cta, .about-text > *';
     const dirs = ['rv-up','rv-left','rv-right','rv-zoom'];
-    document.querySelectorAll('h2, .card, .skill-item, .timeline > *, .stat, .photo-slider, .office-wrap, .carousel-card, .hero-cta, .about-text > *').forEach((el, i) => {
+    document.querySelectorAll(SEL).forEach((el, i) => {
       if (!el.classList.contains('reveal')) {
         el.classList.add('reveal');
-        el.classList.add(el.classList.contains('section-head') ? 'rv-up' : dirs[i % dirs.length]);
+        el.classList.add(dirs[i % dirs.length]);
         el.style.transitionDelay = ((i % 4) * 70) + 'ms';
       }
-      window.__revealObs.observe(el);
     });
-    const sweep = () => {
-      document.querySelectorAll('.reveal:not(.in)').forEach((el) => {
+    const check = () => {
+      const vh = window.innerHeight;
+      document.querySelectorAll('.reveal').forEach((el) => {
         const r = el.getBoundingClientRect();
-        if (r.top < window.innerHeight * 0.92 && r.bottom > 0) el.classList.add('in');
+        const inView = r.top < vh * 0.92 && r.bottom > vh * 0.04;
+        const fullyOut = r.bottom <= 0 || r.top >= vh;
+        if (inView) {
+          if (!el.classList.contains('in')) {
+            el.classList.add('in');
+            el.querySelectorAll('.skill-fill').forEach((f) => { f.style.width = (f.dataset.level || 0) + '%'; });
+          }
+        } else if (fullyOut && el.classList.contains('in')) {
+          el.classList.remove('in');
+          el.querySelectorAll('.skill-fill').forEach((f) => { f.style.width = '0%'; });
+        }
       });
     };
-    requestAnimationFrame(sweep);
-    setTimeout(sweep, 350);
-    if (!window.__revealSweep) { window.__revealSweep = true; window.addEventListener('scroll', sweep, { passive: true }); }
+    check();
+    if (!window.__revealLoop) {
+      window.__revealLoop = true;
+      let ticking = false;
+      const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { check(); ticking = false; }); } };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      setInterval(check, 600);
+    }
   }
   window.__setupReveal = initReveal;
   window.__setupReveal();
