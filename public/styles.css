@@ -399,3 +399,36 @@ img{max-width:100%}
 #office-canvas canvas{position:absolute!important;inset:0}
 .oa-side{min-width:0}
 @media (max-width:1023px){.office-layout{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Extra animations (demo style plus) ===== */
+@keyframes orbPulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.18);opacity:.85}}
+.orb{animation:orbPulse 7s ease-in-out infinite}
+.orb.o2{animation-duration:9s;animation-delay:1.5s}
+@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.chip{animation:chipFloat 3.6s ease-in-out infinite}
+.chip.c2{animation-delay:.8s}.chip.c3{animation-delay:1.6s}.chip.c4{animation-delay:2.4s}
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:btnShine 3.2s ease-in-out infinite}
+@keyframes btnShine{0%,55%{left:-80%}85%,100%{left:130%}}
+.card{transition:transform .35s cubic-bezier(.22,.8,.32,1),border-color .3s,box-shadow .35s}
+.card.reveal.in:hover{transform:translateY(-8px) scale(1.015)}
+.skill-bar{position:relative;overflow:hidden}
+.skill-bar::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:barShine 2.6s ease-in-out infinite}
+@keyframes barShine{0%,40%{transform:translateX(-100%)}80%,100%{transform:translateX(100%)}}
+@keyframes headGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5)}}
+.head-line{animation:headGlow 2.8s ease-in-out infinite}
+@keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(0,194,255,.45)}50%{box-shadow:0 0 0 9px rgba(0,194,255,0)}}
+.tl-node{animation:nodePulse 2.4s ease-in-out infinite}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.grad-text{background-size:220% auto;animation:gradShift 5s ease infinite}
+.hero-name span{background-size:220% auto;animation:gradShift 5s ease infinite}
+.car-slide{transition:opacity .6s ease,transform .6s cubic-bezier(.22,.8,.32,1)}
+.car-slide.active{transform:scale(1)}
+.car-slide:not(.active){transform:scale(.97)}
+@keyframes pillGlow{0%,100%{box-shadow:0 0 0 0 rgba(34,211,238,.35)}50%{box-shadow:0 0 18px 2px rgba(34,211,238,.35)}}
+.avail-pill{animation:pillGlow 2.6s ease-in-out infinite}
+.svc-icon,.skill-badge{transition:transform .35s cubic-bezier(.22,.8,.32,1)}
+.card:hover .svc-icon,.card:hover .skill-badge{transform:scale(1.12) rotate(-4deg)}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.avatar-wrap{animation:floatY 4.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.orb,.chip,.btn-primary::after,.skill-bar::after,.head-line,.tl-node,.grad-text,.hero-name span,.avail-pill,.avatar-wrap{animation:none}}
