@@ -636,7 +636,7 @@ function makeLabelSprite(text) {
   const texture = new THREE.CanvasTexture(canvas);
   if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
-  sprite.scale.set(1.9, 0.48, 1);
+  sprite.scale.set(1.7, 0.43, 1);
   return sprite;
 }
 
@@ -878,7 +878,7 @@ function buildDepartment(key, def) {
 
   // Floating label above the desk.
   const label = makeLabelSprite(def.label);
-  label.position.set(def.desk[0] * 0.85, 2.7, def.desk[1]);
+  label.position.set(def.desk[0] * 0.85, 2.5, def.desk[1]);
   group.add(label);
   return group;
 }

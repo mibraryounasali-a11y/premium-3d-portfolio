@@ -391,3 +391,11 @@ section{overflow:clip}
 .reveal.in{transform:none}
 .glass{border:1px solid rgba(140,170,255,.28)}
 img{max-width:100%}
+
+/* office mobile stage fix */
+.office-layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.oa-stage{min-width:0}
+#office-canvas{overflow:hidden}
+#office-canvas canvas{position:absolute!important;inset:0}
+.oa-side{min-width:0}
+@media (max-width:1023px){.office-layout{grid-template-columns:minmax(0,1fr)}}
