@@ -277,7 +277,7 @@ function copyBrief() {
 
 let adminState = { configured: false, loggedIn: false };
 async function refreshAdmin() { try { adminState = await (await fetch(apiUrl('admin/status'))).json(); } catch (e) { adminState = { configured: false, loggedIn: false }; } const l = document.getElementById('adminNavLink'); if (l) l.textContent = adminState.loggedIn ? '⚙ Dashboard' : '🔐 Admin Login'; return adminState; }
-async function openAdmin() { await refreshAdmin(); if (adminState.loggedIn) { openModal('adminDashModal'); loadMessages(); return; } document.getElementById('adminLoginTitle').textContent = adminState.configured ? 'Admin Login' : 'Create Admin Password'; document.getElementById('adminLoginBtn').textContent = adminState.configured ? 'Login' : 'Create Password'; document.getElementById('adminLoginHint').textContent = adminState.configured ? 'Only the portfolio owner can open the dashboard.' : 'First time setup: choose your admin password (at least 8 characters).'; document.getElementById('adminLoginStatus').textContent = ''; openModal('adminLoginModal'); }
+async function openAdmin() { await refreshAdmin(); if (adminState.loggedIn) { openModal('adminDashModal'); loadMessages(); loadDashboard(); return; } document.getElementById('adminLoginTitle').textContent = adminState.configured ? 'Admin Login' : 'Create Admin Password'; document.getElementById('adminLoginBtn').textContent = adminState.configured ? 'Login' : 'Create Password'; document.getElementById('adminLoginHint').textContent = adminState.configured ? 'Only the portfolio owner can open the dashboard.' : 'First time setup: choose your admin password (at least 8 characters).'; document.getElementById('adminLoginStatus').textContent = ''; openModal('adminLoginModal'); }
 async function adminLogout() { localStorage.removeItem('pf_admin_token'); await fetch(apiUrl('/api/admin/logout'), { method: 'POST' }); await refreshAdmin(); closeModal('adminDashModal'); closeModal('inboxModal'); closeModal('manageModal'); }
 function openPay(serviceTitle) {
   fillPayServices();
@@ -405,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   const payParams = new URLSearchParams(location.search);
   if (payParams.get('payment') && payParams.get('token')) pollOrder(payParams.get('payment'), payParams.get('token'));
-  document.getElementById('adminLoginForm').addEventListener('submit', async (e) => { e.preventDefault(); const pw = e.target.password.value; const url = adminState.configured ? '/api/admin/login' : '/api/admin/setup'; const res = await fetch(apiUrl(url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) }); const out = await res.json().catch(() => ({})); if (out.token) localStorage.setItem('pf_admin_token', out.token); if (res.ok) { e.target.reset(); closeModal('adminLoginModal'); await refreshAdmin(); openModal('adminDashModal'); loadMessages(); } else { document.getElementById('adminLoginStatus').textContent = out.error || 'Login failed.'; } });
+  document.getElementById('adminLoginForm').addEventListener('submit', async (e) => { e.preventDefault(); const pw = e.target.password.value; const url = adminState.configured ? '/api/admin/login' : '/api/admin/setup'; const res = await fetch(apiUrl(url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) }); const out = await res.json().catch(() => ({})); if (out.token) localStorage.setItem('pf_admin_token', out.token); if (res.ok) { e.target.reset(); closeModal('adminLoginModal'); await refreshAdmin(); openModal('adminDashModal'); loadMessages(); loadDashboard(); } else { document.getElementById('adminLoginStatus').textContent = out.error || 'Login failed.'; } });
   refreshAdmin();
   document.getElementById('contactForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -538,3 +538,22 @@ async function claimBankPaid(id, token) {
   await fetch(apiUrl('payments/') + encodeURIComponent(id) + '/claim-paid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, txnRef }) });
   pollOrder(id, token);
 }
+
+async function loadDashboard() {
+  try {
+    const [mr, pr] = await Promise.all([fetch(apiUrl('/api/messages')), fetch(apiUrl('/api/payments'))]);
+    const msgs = mr.ok ? await mr.json() : [];
+    const pays = pr.ok ? await pr.json() : [];
+    const unread = msgs.filter(m => !m.read).length;
+    const pending = pays.filter(p => ['Awaiting Verification','Pending','Under Review'].includes(p.status)).length;
+    const paid = pays.filter(p => p.status === 'Paid').length;
+    const set = (id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+    set('dashUnread', unread); set('dashTotal', msgs.length); set('dashPending', pending); set('dashPaid', paid);
+    const box = document.getElementById('dashRecent');
+    if (box) {
+      if (!msgs.length) box.innerHTML = '<p class="dim">Abhi koi message nahi aya. Jab koi contact form bhare ga to yahan nazar aye ga.</p>';
+      else box.innerHTML = msgs.slice(0,4).map(m=>'<div class="dash-msg'+(m.read?'':' unread')+'"><b>'+escapeHtml(m.name||'Visitor')+'</b><span>'+escapeHtml((m.message||'').slice(0,90))+'</span></div>').join('');
+    }
+  } catch(e) {}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
