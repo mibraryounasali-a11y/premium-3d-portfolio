@@ -208,7 +208,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // they enter the viewport (scroll down or back up), with varied
   // directions. Transform/opacity only, so scrolling stays smooth.
   function initReveal() {
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll('h2, .card, .skill-item, .timeline > *, .stat, .photo-slider, .office-wrap, .carousel-card, .hero-cta, .about-text > *').forEach((el) => el.classList.add('reveal', 'in'));
+      return;
+    }
     if (!window.__revealObs) {
       window.__revealObs = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
@@ -226,6 +229,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       window.__revealObs.observe(el);
     });
+    const sweep = () => {
+      document.querySelectorAll('.reveal:not(.in)').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.92 && r.bottom > 0) el.classList.add('in');
+      });
+    };
+    requestAnimationFrame(sweep);
+    setTimeout(sweep, 350);
+    if (!window.__revealSweep) { window.__revealSweep = true; window.addEventListener('scroll', sweep, { passive: true }); }
   }
   window.__setupReveal = initReveal;
   window.__setupReveal();
