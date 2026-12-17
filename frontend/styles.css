@@ -432,3 +432,10 @@ img{max-width:100%}
 @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .avatar-wrap{animation:floatY 4.5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.orb,.chip,.btn-primary::after,.skill-bar::after,.head-line,.tl-node,.grad-text,.hero-name span,.avail-pill,.avatar-wrap{animation:none}}
+
+/* border clarity: wider gaps, glow stays inside card */
+.skills-grid{gap:20px}
+.projects-grid{gap:20px}
+.about-cards{gap:20px}
+.card.reveal.in:hover,.card:hover{box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 0 1px rgba(34,211,238,.35)}
+.card{border-color:#33477a}
