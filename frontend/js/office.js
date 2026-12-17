@@ -636,7 +636,7 @@ function makeLabelSprite(text) {
   const texture = new THREE.CanvasTexture(canvas);
   if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
-  sprite.scale.set(1.65, 0.42, 1);
+  sprite.scale.set(2.0, 0.5, 1);
   return sprite;
 }
 
@@ -889,7 +889,7 @@ function buildOffice() {
   scene.fog = new THREE.Fog(0x05070f, 14, 26);
 
   camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
-  camera.position.set(0, 3.2, 10.2);
+  camera.position.set(0, 2.7, 9.2);
   lookTarget = new THREE.Vector3(0, 1.2, 2.5);
   desiredCamPos = camera.position.clone();
   desiredLook = lookTarget.clone();

@@ -81,7 +81,7 @@ function renderProfile() {
   document.getElementById('profileBio').textContent = p.bio || p.tagline || '';
   document.getElementById('statProjects').textContent = p.statProjects || '2+';
   document.getElementById('statTechs').textContent = p.statTechs || '30+';
-  document.getElementById('statExp').textContent = p.statExp || '2';
+  document.getElementById('statExp').textContent = String(p.statExp || '2').replace(/[^0-9+]/g, '') || '2';
   document.getElementById('aboutIntro').textContent = p.aboutIntro || '';
   document.getElementById('aboutBackground').textContent = p.aboutBackground || '';
   document.getElementById('aboutInterests').textContent = p.interests || '';
@@ -117,7 +117,7 @@ function renderSkills() {
   const list = skills.filter((s) => skillFilter === 'All' || (s.category || 'Other') === skillFilter);
   document.getElementById('skillsList').innerHTML = list.map((s) => {
     const lvl = (s.level == null || s.level === '') ? null : Number(s.level);
-    const initials = (s.name || '?').replace(/[^A-Za-z+#]/g, '').slice(0, 2).toUpperCase() || '?';
+    const initials = (() => { const n = s.name || '?'; if (n.includes('++')) return 'C++'; if (n.includes('#')) return 'C#'; const words = n.replace(/&/g, ' ').split(/\s+/).filter(Boolean); if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase(); return n.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || '?'; })();
     return '<div class="glass card skill-card"><div class="skill-head"><span class="skill-badge">' + esc(initials) + '</span><span><span class="skill-name">' + esc(s.name) + '</span><br><span class="skill-cat">' + esc(s.category || '') + '</span></span></div><p class="skill-desc">' + esc(s.description || '') + '</p>' +
       (lvl == null ? '' : '<div class="skill-bar-row"><span class="lbl">Proficiency</span><span class="pct">' + lvl + '%</span></div><div class="skill-bar"><div class="skill-fill" style="width:' + lvl + '%"></div></div>') + '</div>';
   }).join('');
@@ -272,7 +272,7 @@ function copyBrief() {
 }
 
 let adminState = { configured: false, loggedIn: false };
-async function refreshAdmin() { try { adminState = await (await fetch(apiUrl('admin/status'))).json(); } catch (e) { adminState = { configured: false, loggedIn: false }; } const l = document.getElementById('adminNavLink'); if (l) l.textContent = adminState.loggedIn ? 'Dashboard' : 'Admin'; return adminState; }
+async function refreshAdmin() { try { adminState = await (await fetch(apiUrl('admin/status'))).json(); } catch (e) { adminState = { configured: false, loggedIn: false }; } const l = document.getElementById('adminNavLink'); if (l) l.textContent = adminState.loggedIn ? '⚙ Dashboard' : '🔐 Admin Login'; return adminState; }
 async function openAdmin() { await refreshAdmin(); if (adminState.loggedIn) { openModal('adminDashModal'); loadMessages(); return; } document.getElementById('adminLoginTitle').textContent = adminState.configured ? 'Admin Login' : 'Create Admin Password'; document.getElementById('adminLoginBtn').textContent = adminState.configured ? 'Login' : 'Create Password'; document.getElementById('adminLoginHint').textContent = adminState.configured ? 'Only the portfolio owner can open the dashboard.' : 'First time setup: choose your admin password (at least 8 characters).'; document.getElementById('adminLoginStatus').textContent = ''; openModal('adminLoginModal'); }
 async function adminLogout() { localStorage.removeItem('pf_admin_token'); await fetch(apiUrl('/api/admin/logout'), { method: 'POST' }); await refreshAdmin(); closeModal('adminDashModal'); closeModal('inboxModal'); closeModal('manageModal'); }
 function openPay(serviceTitle) {

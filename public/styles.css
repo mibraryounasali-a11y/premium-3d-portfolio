@@ -279,3 +279,25 @@ footer{border-top:1px solid var(--border);padding:40px 0}
   .skill-fill,.head-line{transition:none}
   .hero-img,.float-badge,.service-icon,.project-art span,.cv-emoji,.avatar-frame::before,.loader-ring{animation:none}
 }
+
+/* audit fixes */
+section{scroll-margin-top:112px}
+.brand-avatar{width:40px!important;height:40px!important}
+.loader-avatar{width:96px!important;height:96px!important}
+.avatar-frame{border-radius:50%}
+.hero-img{transform:scale(1.03)}
+.filter-btn{font-size:11px;padding:7px 13px;white-space:nowrap}
+.service-card h3{margin-top:14px;min-height:44px}
+.service-btns button{flex:1;text-align:center}
+.projects-grid{max-width:1000px}
+.project-art{height:150px;font-size:72px}
+.project-desc{-webkit-line-clamp:4;min-height:88px}
+.project-foot .ghost{flex:0 0 38%}
+.wrap-narrow{max-width:960px}
+.timeline-item{padding-bottom:24px}
+.timeline-card{padding:18px 20px}
+.timeline-node{background:#16224a;font-size:20px}
+input::placeholder,textarea::placeholder{color:#7d8db3}
+.brief-card{padding:24px}
+.footer-blurb{max-width:520px}
+@media (max-width:900px){.filter-btn{white-space:normal}}
