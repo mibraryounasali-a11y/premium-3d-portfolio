@@ -5,14 +5,19 @@ services:
     buildCommand: npm install
     startCommand: npm start
     plan: free
+    healthCheckPath: /api/health
     envVars:
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_PASSWORD
         sync: false
+      - key: PUBLIC_URL
+        sync: false
       - key: WEB3FORMS_KEY
         sync: false
       - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
         sync: false
       - key: SMTP_USER
         sync: false

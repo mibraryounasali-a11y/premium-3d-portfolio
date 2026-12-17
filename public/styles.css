@@ -107,3 +107,8 @@ footer{padding:28px 0;text-align:center;color:#94a3b8}
 .oa-fallback{padding:32px;text-align:center}
 .oa-fallback p{margin:8px 0}
 @media(max-width:760px){#office-canvas{height:380px}.oa-side-controls{top:10px;right:10px}.oa-side-controls button{padding:7px 11px;font-size:12px}}
+
+/* Scroll reveal animations */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;will-change:opacity,transform}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
