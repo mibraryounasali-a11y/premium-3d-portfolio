@@ -1,6 +1,6 @@
 // API base for split deployment: empty = same origin (local / Render full app).
 // On Vercel, set this to the Render backend URL, e.g. 'https://premium-3d-portfolio.onrender.com'.
-window.API_BASE = '';
+window.API_BASE = 'https://premium-3d-portfolio.onrender.com';
 window.apiUrl = function (path) { const p = String(path); const full = p.startsWith('/api/') ? p : '/api/' + p.replace(/^\//, ''); return (window.API_BASE || '') + full; };
 // Attach the admin token (cross-origin login) to API calls automatically.
 (function () {
