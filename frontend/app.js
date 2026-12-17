@@ -226,7 +226,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       window.__revealObs.observe(el);
     });
-  };
+  }
+  window.__setupReveal = initReveal;
   window.__setupReveal();
   window.addEventListener('scroll', () => {
     const h = document.documentElement;
