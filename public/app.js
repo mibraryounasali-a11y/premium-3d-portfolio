@@ -203,17 +203,28 @@ document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => { const l = document.getElementById('loading'); if (l) l.style.display = 'none'; }, 700);
   typeLoop(); showSlide(); setInterval(nextSlide, 5000); showPhoto();
   loadPortfolio();
-  // Scroll reveal animations: sections and cards fade/slide in once
-  // when they enter the viewport. IntersectionObserver keeps this
-  // cheap (no scroll-handler work), transforms only, so it stays smooth.
-  window.__setupReveal = function () {
+  // Scroll reveal animations: sections and cards animate every time
+  // they enter the viewport (scroll down or back up), with varied
+  // directions. Transform/opacity only, so scrolling stays smooth.
+  function initReveal() {
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!window.__revealObs) {
       window.__revealObs = new IntersectionObserver((entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); window.__revealObs.unobserve(e.target); } });
-      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('in'); }
+          else { e.target.classList.remove('in'); }
+        });
+      }, { threshold: 0.12 });
     }
-    document.querySelectorAll('section:not(.reveal), .card:not(.reveal), .timeline > *:not(.reveal)').forEach((el) => { el.classList.add('reveal'); window.__revealObs.observe(el); });
+    const dirs = ['rv-up','rv-left','rv-right','rv-zoom'];
+    document.querySelectorAll('section, .card, .timeline > *, .section-head').forEach((el, i) => {
+      if (!el.classList.contains('reveal')) {
+        el.classList.add('reveal');
+        el.classList.add(el.classList.contains('section-head') ? 'rv-up' : dirs[i % dirs.length]);
+        el.style.transitionDelay = ((i % 4) * 70) + 'ms';
+      }
+      window.__revealObs.observe(el);
+    });
   };
   window.__setupReveal();
   window.addEventListener('scroll', () => {
