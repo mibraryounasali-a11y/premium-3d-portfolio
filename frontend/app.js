@@ -212,6 +212,10 @@ function initDestinations() {
   grid.innerHTML = DESTINATIONS.map((d, i) => '<button type="button" class="dest-btn' + (i === 0 ? ' active' : '') + '" onclick="pickDestination(' + i + ')">' + d[0] + '</button>').join('');
   pickDestination(0);
 }
+window.__officeDestinationChanged = function (deptKey) {
+  const map = { reception: 0, developer: 1, skills: 2, projects: 3, services: 4, meeting: 5 };
+  if (map[deptKey] != null) pickDestination(map[deptKey]);
+};
 function pickDestination(i) {
   const d = DESTINATIONS[i];
   document.querySelectorAll('.dest-btn').forEach((b, j) => b.classList.toggle('active', j === i));

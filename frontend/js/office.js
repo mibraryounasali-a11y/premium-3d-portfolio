@@ -636,7 +636,7 @@ function makeLabelSprite(text) {
   const texture = new THREE.CanvasTexture(canvas);
   if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
-  sprite.scale.set(2.0, 0.5, 1);
+  sprite.scale.set(1.9, 0.48, 1);
   return sprite;
 }
 
@@ -808,7 +808,7 @@ function buildCharacter() {
   };
 
   // Start seated at Reception, facing the camera (+z).
-  assistant.position.set(0, 0, 3.6);
+  assistant.position.set(-2.6, 0, 4.45); // seated on the reception chair
   assistant.rotation.y = 0;
   applyPose(0); // snap once at build time; all later changes blend
   return assistant;
@@ -878,7 +878,7 @@ function buildDepartment(key, def) {
 
   // Floating label above the desk.
   const label = makeLabelSprite(def.label);
-  label.position.set(def.desk[0] * 0.92, 2.55, def.desk[1]);
+  label.position.set(def.desk[0] * 0.85, 2.7, def.desk[1]);
   group.add(label);
   return group;
 }
@@ -889,14 +889,14 @@ function buildOffice() {
   scene.fog = new THREE.Fog(0x05070f, 14, 26);
 
   camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
-  camera.position.set(0, 2.7, 9.2);
-  lookTarget = new THREE.Vector3(0, 1.2, 2.5);
+  camera.position.set(0, 3.1, 11.2);
+  lookTarget = new THREE.Vector3(0, 1.15, 1.8);
   desiredCamPos = camera.position.clone();
   desiredLook = lookTarget.clone();
   camera.lookAt(lookTarget);
 
   // Lights: soft ambient + a key light with shadows + cyan/violet accents.
-  scene.add(new THREE.AmbientLight(0x8ea2c8, 0.75));
+  scene.add(new THREE.AmbientLight(0x8ea2c8, 0.95));
   const key = new THREE.DirectionalLight(0xffffff, 1.6);
   key.position.set(6, 10, 6);
   key.castShadow = true;
@@ -929,8 +929,8 @@ function buildOffice() {
   scene.add(grid);
 
   // Back wall with a glowing top strip, for depth.
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(18, 3.2, 0.2), makeMaterial(0x0f172a, { roughness: 0.85 }));
-  wall.position.set(0, 1.6, -6.4);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(18, 4.4, 0.2), makeMaterial(0x16233f, { roughness: 0.85 }));
+  wall.position.set(0, 2.2, -6.4);
   wall.receiveShadow = true;
   scene.add(wall);
   const strip = new THREE.Mesh(
@@ -1134,7 +1134,7 @@ function flyCameraTo(pos, look) {
 function deptCamera(deptKey) {
   const stand = DEPARTMENTS[deptKey].stand;
   return {
-    pos: { x: clamp(stand[0] * 0.45, -7.5, 7.5), y: 2.7, z: clamp(stand[1] + 5.6, -6, 10.8) },
+    pos: { x: clamp(stand[0] * 0.5, -7.5, 7.5), y: 2.6, z: clamp(stand[1] + 6.2, -6, 11.4) },
     look: { x: stand[0], y: 1.4, z: stand[1] },
   };
 }
@@ -1159,7 +1159,7 @@ function showOptions() {
     b.textContent = opt.label;
     b.dataset.dept = opt.dept;
     if (opt.dept === currentDepartment) b.classList.add('active');
-    b.addEventListener('click', () => goTo(opt.dept));
+    b.addEventListener('click', () => goTo(opt.dept, { navigate: true }));
     el.options.appendChild(b);
   });
 }
@@ -1188,13 +1188,14 @@ function speakDeptDialogue(deptKey) {
 function goTo(deptKey, opts) {
   opts = opts || {};
   const speakIt = opts.speak !== false && !opts.silent;
-  const navigate = opts.navigate !== false;
+  const navigate = opts.navigate === true;
   const def = DEPARTMENTS[deptKey];
   if (!def) return;
 
   navigatingUntil = Date.now() + 2000; // manual navigation beats scroll sync
   currentDepartment = deptKey;
   tourStarted = true;
+  if (typeof window.__officeDestinationChanged === 'function') window.__officeDestinationChanged(deptKey);
   if (el.start) el.start.disabled = true;
   markActiveOption();
 
@@ -1210,7 +1211,7 @@ function goTo(deptKey, opts) {
     later(() => {
       if (state === 'INTRODUCING') setState('IDLE');
       if (navigate && def.section && typeof window.__portfolioNavigate === 'function') {
-        window.__portfolioNavigate(def.section);
+        later(() => window.__portfolioNavigate(def.section), 2600);
       }
     }, 1100);
   };
@@ -1240,25 +1241,32 @@ function startTour() {
   if (el.start) el.start.disabled = true;
   if (el.options) el.options.innerHTML = '';
 
-  // Stand up, turn to the camera, wave, then speak the welcome.
-  // The turn itself is animated by the per-frame yaw lerp in tick().
+  // Stand up from the reception chair, walk to the reception stand,
+  // turn to the camera, wave, then speak the welcome.
+  const greet = () => {
+    targetYaw = 0;
+    later(() => {
+      setState('GREETING');
+      later(() => {
+        speak('welcome', {
+          onEnd: () => {
+            speak('question', { onEnd: () => showOptions() });
+            showOptions();
+          },
+        });
+      }, 2400);
+    }, 800);
+  };
   if (threeOK && assistant) {
     if (state === 'SITTING') setState('IDLE');
-    targetYaw = 0;
+    const from = { x: assistant.position.x, z: assistant.position.z };
+    const to = { x: 0, z: 3.6 };
+    if (Math.hypot(to.x - from.x, to.z - from.z) < 0.05) greet();
+    else later(() => startWalk(buildPath(from, to), greet), 700);
   } else {
     setState('IDLE');
+    greet();
   }
-  later(() => {
-    setState('GREETING');
-    later(() => {
-      speak('welcome', {
-        onEnd: () => {
-          speak('question', { onEnd: () => showOptions() });
-          showOptions();
-        },
-      });
-    }, 2400);
-  }, 800);
 }
 
 function skipIntro() {
@@ -1277,18 +1285,19 @@ function restartTour() {
   tourStarted = false;
   lastDialogueKey = null;
   currentDepartment = 'reception';
+  if (typeof window.__officeDestinationChanged === 'function') window.__officeDestinationChanged('reception');
   if (el.start) el.start.disabled = false;
   if (el.options) el.options.innerHTML = '';
   setBubble('welcome'); // reset to the welcome text, without speaking
   if (!threeOK || !assistant) { setState('SITTING'); return; }
   const from = { x: assistant.position.x, z: assistant.position.z };
-  const to = { x: 0, z: 3.6 };
+  const to = { x: -2.6, z: 4.45 };
   const finish = () => {
     setState('SITTING');
     targetYaw = 0; // tick() turns the assistant smoothly to face the camera
     flyCameraTo(
-      new THREE.Vector3(0, 3.2, 10.2),
-      new THREE.Vector3(0, 1.2, 2.5)
+      new THREE.Vector3(0, 3.1, 11.2),
+      new THREE.Vector3(0, 1.15, 1.8)
     );
   };
   if (Math.hypot(to.x - from.x, to.z - from.z) < 0.05) { finish(); return; }
@@ -1311,7 +1320,7 @@ function toggleMute() {
     if (state === 'TALKING') setState('IDLE');
   }
   if (el.mute) {
-    el.mute.textContent = muted ? 'Unmute' : 'Mute';
+    el.mute.innerHTML = muted ? '🔇<span>Unmute</span>' : '🔊<span>Mute</span>';
     el.mute.setAttribute('aria-pressed', String(muted));
   }
   return muted;
@@ -1355,7 +1364,7 @@ function startListening() {
     // No microphone support: show the text input fallback instead.
     if (el.textInput) {
       el.textInput.hidden = false;
-      el.textInput.focus();
+      el.textInput.focus({ preventScroll: true });
     }
     setBubble('question');
     showOptions();
@@ -1374,13 +1383,13 @@ function startListening() {
         ? event.results[0][0].transcript : '';
       handleVoiceCommand(transcript);
     };
-    recognition.onerror = () => { if (state === 'LISTENING') setState('IDLE'); if (el.textInput) { el.textInput.hidden = false; el.textInput.focus(); } setBubble('listening'); };
+    recognition.onerror = () => { if (state === 'LISTENING') setState('IDLE'); if (el.textInput) { el.textInput.hidden = false; el.textInput.focus({ preventScroll: true }); } setBubble('listening'); };
     recognition.onend = () => { if (state === 'LISTENING') setState('IDLE'); };
     recognition.start();
   } catch (e) {
     if (el.textInput) {
       el.textInput.hidden = false;
-      el.textInput.focus();
+      el.textInput.focus({ preventScroll: true });
     }
     if (state === 'LISTENING') setState('IDLE');
   }
@@ -1582,6 +1591,10 @@ function wireEvents() {
   if (el.restart) el.restart.addEventListener('click', restartTour);
   if (el.lang) el.lang.addEventListener('change', () => setLanguage(el.lang.value));
   if (el.textInput) {
+    const sendBtn = document.getElementById('oa-send');
+    if (sendBtn) sendBtn.addEventListener('click', () => {
+      if (el.textInput.value.trim()) { handleVoiceCommand(el.textInput.value.trim()); el.textInput.value = ''; }
+    });
     el.textInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && el.textInput.value.trim()) {
         const value = el.textInput.value.trim();

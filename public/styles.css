@@ -363,3 +363,16 @@ input::placeholder,textarea::placeholder{color:#7d8db3}
   .channel-value{max-width:130px}
   .about-stats{grid-template-columns:repeat(3,1fr)}
 }
+
+/* office fixes */
+#office-canvas{height:540px}
+.oa-side-controls button{width:64px}
+.oa-side-controls button span{white-space:nowrap;font-size:8px}
+.oa-send-row{display:flex;gap:8px;margin-top:10px}
+.oa-send-row input{margin:0;flex:1}
+.oa-send-row button{padding:10px 18px;font-size:13px}
+@media (max-width:767px){
+  #office-canvas{height:340px}
+  #assistantBtn{bottom:70px}
+  .oa-side-controls button{width:auto}
+}
