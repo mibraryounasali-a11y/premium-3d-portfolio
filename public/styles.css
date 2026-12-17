@@ -301,3 +301,65 @@ input::placeholder,textarea::placeholder{color:#7d8db3}
 .brief-card{padding:24px}
 .footer-blurb{max-width:520px}
 @media (max-width:900px){.filter-btn{white-space:normal}}
+
+/* ===== Mobile responsive polish ===== */
+@media (max-width:1023px){
+  .nav{margin:8px 10px 0;padding:8px 12px}
+  .nav-links.open{top:68px;left:10px;right:10px}
+  .nav-links.open a{padding:12px;min-height:44px;display:flex;align-items:center;justify-content:center}
+  .hero{padding-top:104px}
+  .avatar-frame{max-width:340px}
+  .carousel-card{padding:22px}
+  .oa-side-controls{top:auto;bottom:12px;transform:none;flex-direction:row}
+  .oa-side-controls button{width:auto;padding:8px 12px;flex-direction:row;gap:6px}
+  .oa-side-controls button span{font-size:10px}
+}
+@media (max-width:767px){
+  .wrap{padding:0 16px}
+  section{padding:52px 0}
+  .hero h1{font-size:34px}
+  .typing-line{font-size:17px}
+  .hero-cta button{flex:1;padding:13px 16px}
+  .hero-cta{gap:10px}
+  .avatar-frame{max-width:280px}
+  .avatar-pill{font-size:11px;padding:5px 12px}
+  .slide-title{font-size:20px}
+  .section-head h2{font-size:28px}
+  .head-sub{font-size:14px}
+  .skills-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .skill-card{padding:16px}
+  .skill-badge{flex-basis:38px;width:38px;height:38px;font-size:12px}
+  .filter-row{gap:6px}
+  .filter-btn{font-size:11px;padding:7px 11px}
+  .service-card{padding:20px}
+  .service-btns button{flex:1 1 100%}
+  .project-art{height:130px;font-size:56px}
+  .project-foot{flex-wrap:wrap}
+  .project-foot a,.project-foot button{flex:1 1 45%}
+  .timeline{margin-left:2px}
+  .timeline-item{gap:12px}
+  .timeline-node{flex-basis:34px;width:34px;height:34px;font-size:16px}
+  .timeline::before{left:16px}
+  .channel-value{max-width:170px}
+  .form-card,.brief-card{padding:20px}
+  input,textarea,select{font-size:16px;padding:12px 14px}
+  button,.btn{min-height:44px}
+  .dest-grid{grid-template-columns:1fr 1fr}
+  .oa-controls button{flex:1 1 45%}
+  #office-canvas{height:320px}
+  .modal{padding:12px}
+  .modal .box{margin:40px auto 16px;padding:20px}
+  #assistantBtn{left:12px;bottom:12px;padding:9px 14px;font-size:12px}
+  #topBtn{right:12px;bottom:12px;width:44px;height:44px}
+  .about-stats{gap:8px}
+  .stat strong{font-size:16px}
+  .stat span{font-size:10px}
+}
+@media (max-width:420px){
+  .skills-grid{grid-template-columns:1fr}
+  .hero h1{font-size:30px}
+  .admin-pill{padding:7px 11px;font-size:11px}
+  .brand-avatar{width:34px!important;height:34px!important}
+  .channel-value{max-width:130px}
+  .about-stats{grid-template-columns:repeat(3,1fr)}
+}
