@@ -376,3 +376,18 @@ input::placeholder,textarea::placeholder{color:#7d8db3}
   #assistantBtn{bottom:70px}
   .oa-side-controls button{width:auto}
 }
+
+/* ===== Chrome border overlap fix ===== */
+section{overflow:clip}
+.card::before{display:none}
+.card{border:1.5px solid #2b3d66;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);isolation:isolate;min-width:0}
+.card:hover,.card.reveal.in:hover{border-color:rgba(34,211,238,.8)}
+.skills-grid,.services-grid,.projects-grid,.about-cards,.grid{min-width:0}
+.skills-grid>*,.services-grid>*,.projects-grid>*,.about-cards>*{min-width:0}
+.reveal.rv-left{transform:translate3d(-34px,26px,0) scale(.97) rotate(-.7deg)}
+.reveal.rv-right{transform:translate3d(34px,26px,0) scale(.97) rotate(.7deg)}
+.reveal{transform:translate3d(0,34px,0) scale(.97)}
+.reveal.rv-zoom{transform:translate3d(0,24px,0) scale(.94)}
+.reveal.in{transform:none}
+.glass{border:1px solid rgba(140,170,255,.28)}
+img{max-width:100%}
