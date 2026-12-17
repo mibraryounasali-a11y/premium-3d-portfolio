@@ -69,6 +69,71 @@ const DIALOGUES = {
     ur: 'آئیے میٹنگ روم چلتے ہیں تاکہ آپ اپنے پروجیکٹ پر بات کر سکیں۔',
     urSpoken: 'Aaiye meeting room chaltay hain taake aap apnay project par baat kar sakein.',
   },
+  goodbye: {
+    en: 'Thank you for visiting the developer office. Hope to see you again soon!',
+    ur: 'ڈیولپر آفس آنے کا شکریہ۔ امید ہے جلد دوبارہ ملاقات ہوگی!',
+    urSpoken: 'Developer office aanay ka shukriya. Umeed hai jald dobara mulaqat hogi!',
+  },
+  listening: {
+    en: 'I am listening. Tell me where you would like to go.',
+    ur: 'میں سن رہا ہوں۔ بتائیں آپ کہاں جانا چاہتے ہیں۔',
+    urSpoken: 'Mein sun raha hoon. Batayein aap kahan jana chahtay hain.',
+  },
+  thinking: {
+    en: 'Let me think about that.',
+    ur: 'مجھے اس بارے میں سوچنے دیں۔',
+    urSpoken: 'Mujhay is baaray mein sochnay dein.',
+  },
+  notunderstood: {
+    en: 'I can take you to the developer, skills, projects, services or the meeting room. Try one of the options below.',
+    ur: 'میں آپ کو ڈیولپر، مہارتوں، پروجیکٹس، خدمات یا میٹنگ روم لے جا سکتا ہوں۔ نیچے دیے گئے اختیارات میں سے ایک آزمائیں۔',
+    urSpoken: 'Mein aap ko developer, maharaton, projects, khidmat ya meeting room le ja sakta hoon. Neeche diye gaye ikhtiyarat mein se ek aazmayein.',
+  },
+  skipped: {
+    en: 'No problem. The tour is skipped: explore freely with the destination buttons or page navigation. I am here if you need me.',
+    ur: 'کوئی بات نہیں۔ ٹور چھوڑ دیا گیا ہے: منزل کے بٹن یا صفحے کی نیویگیشن سے آزادانہ دیکھیں۔ ضرورت ہو تو میں حاضر ہوں۔',
+    urSpoken: 'Koi baat nahi. Tour chhor diya gaya hai: manzil ke button ya safhay ki navigation se azaadana dekhein. Zaroorat ho to mein haazir hoon.',
+  },
+  reception: {
+    en: 'This is the reception of the developer office. From here I can take you anywhere.',
+    ur: 'یہ ڈیولپر آفس کا استقبالیہ ہے۔ یہاں سے میں آپ کو کہیں بھی لے جا سکتا ہوں۔',
+    urSpoken: 'Yeh developer office ka istiqbaliya hai. Yahan se mein aap ko kahin bhi le ja sakta hoon.',
+  },
+  meeting: {
+    en: 'We have reached the meeting room. Use the contact form below to share your project, timeline and goals, and the developer will reply with a plan.',
+    ur: 'ہم میٹنگ روم میں پہنچ گئے ہیں۔ نیچے رابطہ فارم استعمال کر کے اپنے پروجیکٹ، وقت اور اہداف بتائیں، اور ڈیولپر ایک منصوبے کے ساتھ جواب دے گا۔',
+    urSpoken: 'Hum meeting room mein pohanch gaye hain. Neeche rabta form istemal kar ke apnay project, waqt aur ahdaaf batayein, aur developer ek mansobay ke sath jawab dega.',
+  },
+  viewing_reception: {
+    en: 'You are now viewing: Reception. Ask me to speak if you would like the introduction.',
+    ur: 'آپ اب دیکھ رہے ہیں: استقبالیہ۔ تعارف سننا ہو تو مجھ سے کہیں۔',
+    urSpoken: 'Aap ab dekh rahay hain: Istiqbaliya. Taaruf sunna ho to mujh se kahein.',
+  },
+  viewing_developer: {
+    en: 'You are now viewing: Developer Office. Ask me to speak if you would like the introduction.',
+    ur: 'آپ اب دیکھ رہے ہیں: ڈیولپر آفس۔ تعارف سننا ہو تو مجھ سے کہیں۔',
+    urSpoken: 'Aap ab dekh rahay hain: Developer Office. Taaruf sunna ho to mujh se kahein.',
+  },
+  viewing_skills: {
+    en: 'You are now viewing: Skills Laboratory. Ask me to speak if you would like the introduction.',
+    ur: 'آپ اب دیکھ رہے ہیں: مہارت لیبارٹری۔ تعارف سننا ہو تو مجھ سے کہیں۔',
+    urSpoken: 'Aap ab dekh rahay hain: Maharat Laboratory. Taaruf sunna ho to mujh se kahein.',
+  },
+  viewing_projects: {
+    en: 'You are now viewing: Project Showcase. Ask me to speak if you would like the introduction.',
+    ur: 'آپ اب دیکھ رہے ہیں: پروجیکٹ شوکیس۔ تعارف سننا ہو تو مجھ سے کہیں۔',
+    urSpoken: 'Aap ab dekh rahay hain: Project Showcase. Taaruf sunna ho to mujh se kahein.',
+  },
+  viewing_services: {
+    en: 'You are now viewing: Services Department. Ask me to speak if you would like the introduction.',
+    ur: 'آپ اب دیکھ رہے ہیں: خدمات شعبہ۔ تعارف سننا ہو تو مجھ سے کہیں۔',
+    urSpoken: 'Aap ab dekh rahay hain: Khidmat Shoba. Taaruf sunna ho to mujh se kahein.',
+  },
+  viewing_meeting: {
+    en: 'You are now viewing: Meeting Room. Ask me to speak if you would like the introduction.',
+    ur: 'آپ اب دیکھ رہے ہیں: میٹنگ روم۔ تعارف سننا ہو تو مجھ سے کہیں۔',
+    urSpoken: 'Aap ab dekh rahay hain: Meeting Room. Taaruf sunna ho to mujh se kahein.',
+  },
 };
 
 /* Tour options shown in #office-options. `dialogue` is the DIALOGUES key,
@@ -79,6 +144,7 @@ const OPTIONS = [
   { key: 'projects', label: 'View Projects', dept: 'projects', dialogue: 'projects', section: 'projects' },
   { key: 'services', label: 'Discover Services', dept: 'services', dialogue: 'services', section: 'services' },
   { key: 'contact', label: 'Contact the Developer', dept: 'meeting', dialogue: 'contact', section: 'contact' },
+  { key: 'goodbye', label: 'Say goodbye', dept: 'reception', dialogue: 'goodbye', section: null },
 ];
 
 /* 3D layout (x right, z towards the camera). The central aisle is x = 0;
@@ -1201,9 +1267,9 @@ function skipIntro() {
   if (el.start) el.start.disabled = true;
   if (threeOK && state === 'SITTING') setState('IDLE');
   setState('IDLE');
-  setBubble('question');
+  setBubble('skipped');
   showOptions();
-  speak('question');
+  speak('skipped');
 }
 
 function restartTour() {
@@ -1276,8 +1342,8 @@ function handleVoiceCommand(text) {
     else if (/\bdeveloper|ڈیولپر|meet\b/.test(lower)) dept = 'developer';
     if (dept) goTo(dept);
     else {
-      setState('IDLE');
-      speak('question');
+      setState('LISTENING');
+      speak('notunderstood');
       showOptions();
     }
   }, 600);
@@ -1334,6 +1400,7 @@ function setupScrollSync() {
       const dept = SECTION_TO_DEPT[entry.target.id];
       if (!dept || dept === currentDepartment) return;
       goTo(dept, { silent: true, navigate: false });
+      setBubble('viewing_' + dept);
     });
   }, { threshold: 0.35 });
   Object.keys(SECTION_TO_DEPT).forEach((id) => {

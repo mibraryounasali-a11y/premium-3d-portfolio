@@ -123,3 +123,15 @@ footer{padding:28px 0;text-align:center;color:#94a3b8}
 .section-head.reveal .line,.section-head.reveal hr{transform:scaleX(0)}
 .section-head.reveal.in .line,.section-head.reveal.in hr{transform:scaleX(1)}
 @media (prefers-reduced-motion: reduce){.reveal{transform:none!important}}
+
+/* Skill bars refill every time their card enters the viewport */
+.skill-fill{width:0!important;transition:width 1.1s ease .2s}
+.reveal.in .skill-fill,.skill-item.reveal.in .skill-fill{width:var(--lvl,12%)!important}
+@media (prefers-reduced-motion: reduce){.skill-fill{width:var(--lvl,12%)!important;transition:none}}
+
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pay-methods p{grid-column:1/-1;margin:0}
+.pay-method-card{display:block;border:1px solid #22304f;border-radius:12px;padding:10px;cursor:pointer;background:rgba(255,255,255,.03)}
+.pay-method-card.disabled{opacity:.55;cursor:not-allowed}
+.pay-notice{border:1px solid #f59e0b55;background:#f59e0b14;border-radius:12px;padding:10px;font-size:.9em}
+.pay-status-check{margin-top:14px;border-top:1px solid #22304f;padding-top:12px}

@@ -140,19 +140,20 @@
       <div class="card">
         <form id="payForm">
           <label>Service<select name="service" id="payService"></select></label>
-          <label>Amount (PKR)<input name="amount" type="number" min="1" required placeholder="e.g. 5000"></label>
+          <label>Amount (PKR)<input name="amount" type="number" min="100" step="1" required placeholder="e.g. 10000"></label>
           <label>Your name<input name="name" required></label>
           <label>Email<input name="email" type="email" required></label>
           <label>Mobile<input name="mobile" required placeholder="03xx xxxxxxx"></label>
           <label>Note (optional)<input name="note" placeholder="Project name or details"></label>
-          <label>Payment method
-            <select name="method" id="payMethod">
-              <option value="bank">Bank Transfer</option>
-              <option value="jazzcash">JazzCash</option>
-              <option value="easypaisa">Easypaisa</option>
-            </select>
-          </label>
-          <button type="submit">Pay Now</button>
+          <div class="pay-methods">
+            <p><strong>Payment Method</strong></p>
+            <label class="pay-method-card"><input type="radio" name="method" value="jazzcash" checked> 📱 JazzCash<br><small id="jcHint">03069789224 · Younas Ali</small></label>
+            <label class="pay-method-card"><input type="radio" name="method" value="bank"> 🏦 NayaPay<br><small id="npHint">03064206482 · Muhammad Ibrar</small></label>
+            <label class="pay-method-card disabled"><input type="radio" name="method" value="easypaisa" disabled> 💚 Easypaisa<br><small>Setup pending</small></label>
+            <label class="pay-method-card disabled"><input type="radio" name="method" value="banktransfer" disabled> 🏛️ Bank Transfer<br><small>Details not set yet</small></label>
+          </div>
+          <p class="pay-notice">JazzCash (03069789224, Younas Ali) and NayaPay (03064206482, Muhammad Ibrar) are live now: send the amount, submit your transaction ID, and your status updates here in real time after verification. Easypaisa goes live the same way as soon as its account number is added in Admin Payment Settings.</p>
+          <button type="submit" id="paySubmitBtn">Create Payment Order</button>
         </form>
         <p id="payStatus"></p>
         <div id="payBankBox"></div>
@@ -160,8 +161,14 @@
       </div>
       <div class="card">
         <p><strong>How it works</strong></p>
-        <p>1. Fill the form and press Pay Now.<br>2. JazzCash and Easypaisa open their secure payment page. Bank Transfer shows account details with your order reference.<br>3. Your status below updates in real time: Pending, Paid, or Under Review.<br>4. Keep your order ID for reference.</p>
+        <p>1. Choose a service, enter the advance amount in PKR, and press Create Payment Order.<br>2. Send the amount to the JazzCash or NayaPay account shown with your order reference.<br>3. Enter your transaction ID and press I Have Paid. Your status updates live here: Pending, Awaiting Verification, Paid, or Under Review.<br>4. Keep your order ID for reference.</p>
         <p id="payMethodsNote"></p>
+        <div class="pay-status-check">
+          <p><strong>Check Payment Status</strong></p>
+          <input id="statusOrderId" placeholder="Your order ID">
+          <button type="button" id="statusCheckBtn">Check</button>
+          <p id="statusCheckResult"></p>
+        </div>
       </div>
     </div>
     </div>

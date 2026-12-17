@@ -105,7 +105,7 @@ function renderSkills() {
   wrap.innerHTML = Object.keys(cats).map((cat) => '<div class="card"><h3>' + esc(cat) + '</h3>' + cats[cat].map((s) =>
     '<div class="skill-item"><strong>' + esc(s.name) + '</strong><br><small>' + esc(s.description || '') + '</small>' + (s.level == null || s.level === '' ? '' : '<div class="skill-bar"><div class="skill-fill" data-level="' + esc(s.level) + '"></div></div><small>Proficiency: ' + esc(s.level) + '%</small>') + '</div>'
   ).join('') + '</div>').join('');
-  document.querySelectorAll('.skill-fill').forEach((el) => { el.style.width = el.dataset.level ? el.dataset.level + '%' : '12%'; });
+  document.querySelectorAll('.skill-fill').forEach((el) => { el.style.setProperty('--lvl', (el.dataset.level ? el.dataset.level : '12') + '%'); });
   document.getElementById('skillCount').textContent = 'Skills loaded: ' + (portfolio.skills || []).length + ' in ' + Object.keys(cats).length + ' categories.';
 }
 
@@ -244,10 +244,16 @@ document.addEventListener('DOMContentLoaded', () => {
   if (payFormEl) payFormEl.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target;
-    const data = { service: f.service.value, amount: f.amount.value, name: f.name.value.trim(), email: f.email.value.trim(), mobile: f.mobile.value.trim(), note: f.note.value.trim(), method: f.method.value };
+    const data = { service: f.service.value, amount: f.amount.value, name: f.name.value.trim(), email: f.email.value.trim(), mobile: f.mobile.value.trim(), note: f.note.value.trim(), method: (f.querySelector('input[name="method"]:checked') || {}).value || 'jazzcash' };
+    if (!Number.isInteger(Number(data.amount)) || Number(data.amount) < 100) { document.getElementById('payStatus').textContent = 'Amount must be at least PKR 100.'; return; }
+    if (data.name.length < 2) { document.getElementById('payStatus').textContent = 'Please enter your name.'; return; }
+    if (!data.email.includes('@')) { document.getElementById('payStatus').textContent = 'Please enter a valid email.'; return; }
+    if (data.mobile.replace(/\D/g, '').length < 10) { document.getElementById('payStatus').textContent = 'Please enter a valid mobile number.'; return; }
+    const btn = document.getElementById('paySubmitBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Creating order…'; }
     document.getElementById('payStatus').textContent = 'Creating your payment order...';
     const res = await fetch(apiUrl('payments/create'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
     const out = await res.json().catch(() => ({}));
+    if (btn) { btn.disabled = false; btn.textContent = 'Create Payment Order'; }
     if (!res.ok) { document.getElementById('payStatus').textContent = out.error || 'Could not create payment. Please try again.'; return; }
     showOrderStatus(out.order);
     if (out.gateway) { document.getElementById('payStatus').textContent = 'Redirecting to secure payment page...'; submitGatewayForm(out.gateway); return; }
@@ -270,6 +276,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (res.ok) { f.jcPassword.value = ''; f.jcSalt.value = ''; f.epHashKey.value = ''; loadPaymentMethods(); }
   });
   loadPaymentMethods();
+  const statusBtn = document.getElementById('statusCheckBtn');
+  if (statusBtn) statusBtn.addEventListener('click', async () => {
+    const id = (document.getElementById('statusOrderId').value || '').trim();
+    const outEl = document.getElementById('statusCheckResult');
+    if (!id) { outEl.textContent = 'Enter your order ID.'; return; }
+    try {
+      const r = await fetch(apiUrl('payments/') + encodeURIComponent(id) + '/public-status');
+      const o = await r.json().catch(() => ({}));
+      outEl.textContent = r.ok && o.id ? ('Order ' + o.id + ' · PKR ' + o.amount + ' · ' + o.method + ' · Status: ' + o.status) : ('No order found with ID ' + id + '.');
+    } catch (e) { outEl.textContent = 'Could not check right now. Please try again.'; }
+  });
   const payParams = new URLSearchParams(location.search);
   if (payParams.get('payment') && payParams.get('token')) pollOrder(payParams.get('payment'), payParams.get('token'));
   document.getElementById('adminLoginForm').addEventListener('submit', async (e) => { e.preventDefault(); const pw = e.target.password.value; const url = adminState.configured ? '/api/admin/login' : '/api/admin/setup'; const res = await fetch(apiUrl(url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) }); const out = await res.json().catch(() => ({})); if (out.token) localStorage.setItem('pf_admin_token', out.token); if (res.ok) { e.target.reset(); closeModal('adminLoginModal'); await refreshAdmin(); openModal('adminDashModal'); loadMessages(); } else { document.getElementById('adminLoginStatus').textContent = out.error || 'Login failed.'; } });
@@ -350,7 +367,8 @@ async function loadPaymentMethods() {
 }
 function showOrderStatus(o) {
   const box = document.getElementById('payOrderBox');
-  box.innerHTML = '<p><strong>Order ' + esc(o.id) + '</strong><br>Amount: PKR ' + esc(o.amount) + '<br>Status: <strong>' + esc(o.status) + '</strong>' + (o.txnId ? '<br>Transaction: ' + esc(o.txnId) : '') + '</p>';
+  const pill = o.status === 'Paid' ? '✅ Paid' : o.status === 'Failed' ? '❌ Failed' : (o.status === 'Awaiting Verification' || o.status === 'Under Review') ? '⏳ ' + o.status : '⏳ Pending';
+  box.innerHTML = '<p><strong>Order ' + esc(o.id) + '</strong><br>Service: ' + esc(o.service || '') + '<br>Amount: PKR ' + esc(o.amount) + '<br>Method: ' + esc(o.method || '') + '<br>Status: <strong>' + pill + '</strong>' + (o.txnId ? '<br>Transaction: ' + esc(o.txnId) : '') + (o.status === 'Paid' ? '<br>✅ Payment Successful — Order ' + esc(o.id) + ', PKR ' + esc(o.amount) : '') + (o.status === 'Awaiting Verification' ? '<br>⏳ Awaiting verification. Keep this page open: it updates live in real time as soon as your payment is confirmed.' : '') + '</p>';
 }
 async function pollOrder(id, token) {
   clearInterval(payPollTimer);
@@ -361,7 +379,7 @@ async function pollOrder(id, token) {
     } catch (e) { /* keep polling */ }
   };
   await check();
-  payPollTimer = setInterval(check, 4000);
+  payPollTimer = setInterval(check, 3000);
 }
 function submitGatewayForm(gw) {
   const form = document.createElement('form');

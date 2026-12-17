@@ -499,6 +499,12 @@ function findOrder(id) {
   return { payments, order };
 }
 
+app.get('/api/payments/:id/public-status', (req, res) => {
+  const { order } = findOrder(req.params.id);
+  if (!order) return res.status(404).json({ error: 'Order not found.' });
+  res.json({ id: order.id, amount: order.amount, method: order.method, status: order.status, service: order.service });
+});
+
 app.get('/api/payments/:id/status', (req, res) => {
   const { order } = findOrder(req.params.id);
   if (!order || order.statusToken !== String(req.query.token || '')) return res.status(404).json({ error: 'Order not found.' });
