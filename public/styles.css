@@ -135,3 +135,9 @@ footer{padding:28px 0;text-align:center;color:#94a3b8}
 .pay-method-card.disabled{opacity:.55;cursor:not-allowed}
 .pay-notice{border:1px solid #f59e0b55;background:#f59e0b14;border-radius:12px;padding:10px;font-size:.9em}
 .pay-status-check{margin-top:14px;border-top:1px solid #22304f;padding-top:12px}
+
+/* Projects: balance 2 cards across the section */
+#projects .grid,#projectsGrid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));max-width:980px;margin-inline:auto}
+/* Payment modal above fixed header */
+.modal{z-index:1200}
+.modal .box{margin-top:76px;max-height:calc(100vh - 96px);overflow:auto}

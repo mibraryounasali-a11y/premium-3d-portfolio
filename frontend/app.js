@@ -184,6 +184,7 @@ async function refreshAdmin() { try { adminState = await (await fetch(apiUrl('ad
 async function openAdmin() { await refreshAdmin(); if (adminState.loggedIn) { openModal('adminDashModal'); loadMessages(); return; } document.getElementById('adminLoginTitle').textContent = adminState.configured ? 'Admin Login' : 'Create Admin Password'; document.getElementById('adminLoginBtn').textContent = adminState.configured ? 'Login' : 'Create Password'; document.getElementById('adminLoginHint').textContent = adminState.configured ? 'Only the portfolio owner can open the dashboard.' : 'First time setup: choose your admin password (at least 8 characters).'; document.getElementById('adminLoginStatus').textContent = ''; openModal('adminLoginModal'); }
 async function adminLogout() { localStorage.removeItem('pf_admin_token'); await fetch(apiUrl('/api/admin/logout'), { method: 'POST' }); await refreshAdmin(); closeModal('adminDashModal'); closeModal('inboxModal'); closeModal('manageModal'); }
 function openPay(serviceTitle) {
+  fillPayServices();
   document.getElementById('payModal').classList.add('open');
   const sel = document.getElementById('payService');
   if (serviceTitle && sel) { for (const opt of sel.options) { if (opt.value === serviceTitle) { sel.value = serviceTitle; break; } } }
@@ -214,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (e.isIntersecting) { e.target.classList.add('in'); }
           else { e.target.classList.remove('in'); }
         });
-      }, { threshold: 0.12 });
+      }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
     }
     const dirs = ['rv-up','rv-left','rv-right','rv-zoom'];
     document.querySelectorAll('section, .card, .timeline > *, .section-head').forEach((el, i) => {
@@ -352,11 +353,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ---------- Payments ----------
 let payPollTimer = null;
+function fillPayServices() {
+  const sel = document.getElementById('payService');
+  if (sel && portfolio && portfolio.services && portfolio.services.length) {
+    const cur = sel.value;
+    sel.innerHTML = portfolio.services.map((x) => '<option>' + esc(x.title) + '</option>').join('') + '<option>Other / Custom Project</option>';
+    if (cur) sel.value = cur;
+  }
+}
 async function loadPaymentMethods() {
   try {
     const m = await (await fetch(apiUrl('payments/methods'))).json();
-    const sel = document.getElementById('payService');
-    if (sel && portfolio && portfolio.services) sel.innerHTML = portfolio.services.map((s) => '<option>' + esc(s.title) + '</option>').join('') + '<option>Other / Custom Project</option>';
+    fillPayServices();
     const notes = [];
     notes.push(m.bank.enabled ? 'Bank Transfer: available' : 'Bank Transfer: account details pending');
     notes.push(m.jazzcash.enabled ? 'JazzCash: available' + (m.jazzcash.gateway ? (m.jazzcash.sandbox ? ' (test mode)' : '') : ' (send to ' + m.jazzcash.walletNumber + ')') : 'JazzCash: setup pending');

@@ -636,7 +636,7 @@ function makeLabelSprite(text) {
   const texture = new THREE.CanvasTexture(canvas);
   if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
-  sprite.scale.set(2.4, 0.6, 1);
+  sprite.scale.set(1.65, 0.42, 1);
   return sprite;
 }
 
@@ -878,7 +878,7 @@ function buildDepartment(key, def) {
 
   // Floating label above the desk.
   const label = makeLabelSprite(def.label);
-  label.position.set(def.desk[0], 2.25, def.desk[1]);
+  label.position.set(def.desk[0] * 0.92, 2.55, def.desk[1]);
   group.add(label);
   return group;
 }
@@ -1367,12 +1367,14 @@ function startListening() {
     recognition.continuous = false;
     recognition.interimResults = false;
     setState('LISTENING');
+    setBubble('listening');
+    if (el.textInput) el.textInput.hidden = false;
     recognition.onresult = (event) => {
       const transcript = event.results && event.results[0] && event.results[0][0]
         ? event.results[0][0].transcript : '';
       handleVoiceCommand(transcript);
     };
-    recognition.onerror = () => { if (state === 'LISTENING') setState('IDLE'); };
+    recognition.onerror = () => { if (state === 'LISTENING') setState('IDLE'); if (el.textInput) { el.textInput.hidden = false; el.textInput.focus(); } setBubble('listening'); };
     recognition.onend = () => { if (state === 'LISTENING') setState('IDLE'); };
     recognition.start();
   } catch (e) {
