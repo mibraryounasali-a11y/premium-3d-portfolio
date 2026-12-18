@@ -1,5 +1,7 @@
 // Premium Futuristic 3D Developer Portfolio - backend
-// Node.js + Express, no external database. Data is stored in JSON files under data/.
+// Node.js + Express. Data is stored in JSON files under data/ by default;
+// set DATABASE_URL (Neon Postgres) to store data in Postgres instead, so it
+// survives redeploys on hosts with ephemeral disks such as Render.
 // Run: double-click run.bat (Windows) or ./run.sh (Mac/Linux),
 // or: npm install (only if node_modules is missing), then node server.js,
 // then open http://localhost:3000
@@ -35,7 +37,23 @@ const OWNER_EMAIL = process.env.OWNER_EMAIL || 'mibraryounasali@gmail.com';
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-function readJson(name, fallback) {
+// ---------- Storage layer ----------
+// Default: JSON files under data/ (local development).
+// When DATABASE_URL is set (Neon Postgres connection string), all mutable
+// data lives in a Postgres kv_store table via Neon's serverless HTTP SQL
+// API, so registered users, orders and messages survive redeploys on
+// hosts with ephemeral disks (Render). No extra npm dependencies.
+const DATABASE_URL = process.env.DATABASE_URL || '';
+let storageMode = DATABASE_URL ? 'postgres' : 'file';
+const STORE_KEYS = ['portfolio.json', 'admin.json', 'messages.json', 'briefs.json', 'payments.json', 'settings.json', 'users.json'];
+const storeCache = {};
+let writeQueue = Promise.resolve();
+
+function cloneValue(value) {
+  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+}
+
+function readJsonFile(name, fallback) {
   const file = path.join(DATA_DIR, name);
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -44,9 +62,81 @@ function readJson(name, fallback) {
   }
 }
 
+function neonHttpBase() {
+  if (process.env.NEON_HTTP_BASE) return process.env.NEON_HTTP_BASE.replace(/\/$/, '');
+  try {
+    return 'https://' + new URL(DATABASE_URL).hostname;
+  } catch (e) {
+    return '';
+  }
+}
+
+async function sql(query, params) {
+  const base = neonHttpBase();
+  if (!base) throw new Error('DATABASE_URL is not a valid Postgres connection string.');
+  const res = await fetch(base + '/sql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Neon-Connection-String': DATABASE_URL },
+    body: JSON.stringify({ query, params: params || [] }),
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) { /* non-JSON error body */ }
+  if (!res.ok) {
+    throw new Error('Neon SQL HTTP ' + res.status + ': ' + String((data && data.message) || text).slice(0, 300));
+  }
+  return data || {};
+}
+
+async function persistKey(name) {
+  await sql(
+    'INSERT INTO kv_store (key, value) VALUES ($1, $2::jsonb) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()',
+    [name, JSON.stringify(storeCache[name])]
+  );
+}
+
+function readJson(name, fallback) {
+  if (storageMode === 'postgres') {
+    return Object.prototype.hasOwnProperty.call(storeCache, name) ? cloneValue(storeCache[name]) : cloneValue(fallback);
+  }
+  return readJsonFile(name, fallback);
+}
+
+// Returns a promise that resolves once the value is durably stored.
+// In file mode the write is synchronous and the promise is already resolved.
+// Auth/payment handlers await this before responding.
 function writeJson(name, value) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(path.join(DATA_DIR, name), JSON.stringify(value, null, 2));
+  if (storageMode !== 'postgres') {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(path.join(DATA_DIR, name), JSON.stringify(value, null, 2));
+    return Promise.resolve();
+  }
+  storeCache[name] = cloneValue(value);
+  const task = writeQueue.then(() => persistKey(name));
+  writeQueue = task.catch((err) => {
+    console.error('Postgres persist failed for ' + name + ':', err.message);
+  });
+  return task;
+}
+
+async function initStorage() {
+  if (storageMode !== 'postgres') return;
+  await sql('CREATE TABLE IF NOT EXISTS kv_store (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ DEFAULT now())', []);
+  const result = await sql('SELECT key, value FROM kv_store', []);
+  const rows = (result && result.rows) || [];
+  rows.forEach((row) => { storeCache[row.key] = row.value; });
+  // First-boot migration: seed any missing keys from existing data/*.json
+  // files (the seed content shipped in the repo), so nothing is lost.
+  for (const name of STORE_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(storeCache, name)) {
+      const fileValue = readJsonFile(name, undefined);
+      if (fileValue !== undefined) {
+        storeCache[name] = fileValue;
+        await persistKey(name);
+      }
+    }
+  }
+  console.log('Postgres storage ready (' + Object.keys(storeCache).length + ' keys loaded).');
 }
 
 function newId() {
@@ -58,7 +148,7 @@ function loadPortfolio() {
 }
 
 function savePortfolio(data) {
-  writeJson('portfolio.json', data);
+  return writeJson('portfolio.json', data);
 }
 
 // ---------- Admin auth ----------
@@ -147,7 +237,7 @@ app.get('/api/admin/status', (req, res) => {
   res.json({ configured: adminConfigured(), loggedIn: isAdmin(req) });
 });
 
-app.post('/api/admin/setup', (req, res) => {
+app.post('/api/admin/setup', async (req, res) => {
   if (adminConfigured()) return res.status(400).json({ error: 'Admin password is already set. Use login.' });
   const password = String((req.body || {}).password || '');
   if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters.' });
@@ -155,7 +245,7 @@ app.post('/api/admin/setup', (req, res) => {
   const admin = loadAdmin() || {};
   admin.salt = salt;
   admin.hash = hashPassword(password, salt);
-  writeJson('admin.json', admin);
+  await writeJson('admin.json', admin);
   setSessionCookie(res);
   res.json({ ok: true, loggedIn: true, token: res.locals.sessionToken || null });
 });
@@ -251,7 +341,7 @@ async function sendOwnerEmail(msg) {
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, name: 'Premium Futuristic 3D Developer Portfolio', version: 'PORTFOLIO-v2.0' });
+  res.json({ ok: true, name: 'Premium Futuristic 3D Developer Portfolio', version: 'PORTFOLIO-v2.0', storage: storageMode });
 });
 
 // Portfolio data: profile, skills, services, projects, timeline (public)
@@ -260,13 +350,13 @@ app.get('/api/portfolio', (req, res) => {
 });
 
 // Update profile (Manage panel, admin only)
-app.post('/api/profile', requireAdmin, (req, res) => {
+app.post('/api/profile', requireAdmin, async (req, res) => {
   const data = loadPortfolio();
   const allowed = ['name', 'title', 'bio', 'tagline', 'email', 'whatsapp', 'phone', 'university', 'rollNo', 'linkedin', 'github', 'fiverr', 'cvUrl', 'aboutIntro', 'aboutBackground', 'approach', 'interests', 'objectives', 'philosophy', 'statExp', 'statProjects', 'statTechs'];
   allowed.forEach((key) => {
     if (typeof req.body[key] === 'string') data.profile[key] = req.body[key];
   });
-  savePortfolio(data);
+  await savePortfolio(data);
   res.json(data.profile);
 });
 
@@ -282,7 +372,7 @@ app.post('/api/contact', async (req, res) => {
   const mail = await sendOwnerEmail(saved);
   saved.emailed = mail.emailed;
   messages.push(saved);
-  writeJson('messages.json', messages);
+  await writeJson('messages.json', messages);
   res.status(201).json({
     ok: true,
     id: saved.id,
@@ -297,27 +387,27 @@ app.get('/api/messages', requireAdmin, (req, res) => {
   res.json(readJson('messages.json', []));
 });
 
-app.post('/api/messages/:id/read', requireAdmin, (req, res) => {
+app.post('/api/messages/:id/read', requireAdmin, async (req, res) => {
   const messages = readJson('messages.json', []);
   const item = messages.find((m) => m.id === String(req.params.id));
   if (!item) return res.status(404).json({ error: 'Message not found.' });
   item.read = true;
-  writeJson('messages.json', messages);
+  await writeJson('messages.json', messages);
   res.json(item);
 });
 
-app.delete('/api/messages/:id', requireAdmin, (req, res) => {
+app.delete('/api/messages/:id', requireAdmin, async (req, res) => {
   const messages = readJson('messages.json', []);
-  writeJson('messages.json', messages.filter((m) => m.id !== String(req.params.id)));
+  await writeJson('messages.json', messages.filter((m) => m.id !== String(req.params.id)));
   res.json({ ok: true, token: res.locals.sessionToken || null });
 });
 
 // Project briefs: visitors can submit, only admin can read
-app.post('/api/briefs', (req, res) => {
+app.post('/api/briefs', async (req, res) => {
   const briefs = readJson('briefs.json', []);
   const saved = { id: newId(), ...req.body, createdAt: new Date().toISOString() };
   briefs.push(saved);
-  writeJson('briefs.json', briefs);
+  await writeJson('briefs.json', briefs);
   res.status(201).json(saved);
 });
 
@@ -326,7 +416,7 @@ app.get('/api/briefs', requireAdmin, (req, res) => {
 });
 
 // Generic upsert/delete helper for portfolio collections (admin only)
-function upsert(collection, body) {
+async function upsert(collection, body) {
   const data = loadPortfolio();
   const list = data[collection] || [];
   const item = { ...body };
@@ -339,27 +429,27 @@ function upsert(collection, body) {
     list.push(item);
   }
   data[collection] = list;
-  savePortfolio(data);
+  await savePortfolio(data);
   return item;
 }
 
-function removeFrom(collection, id) {
+async function removeFrom(collection, id) {
   const data = loadPortfolio();
   data[collection] = (data[collection] || []).filter((x) => String(x.id) !== String(id));
-  savePortfolio(data);
+  await savePortfolio(data);
 }
 
-app.post('/api/projects', requireAdmin, (req, res) => res.status(201).json(upsert('projects', req.body || {})));
-app.delete('/api/projects/:id', requireAdmin, (req, res) => { removeFrom('projects', req.params.id); res.json({ ok: true, token: res.locals.sessionToken || null }); });
+app.post('/api/projects', requireAdmin, async (req, res) => res.status(201).json(await upsert('projects', req.body || {})));
+app.delete('/api/projects/:id', requireAdmin, async (req, res) => { await removeFrom('projects', req.params.id); res.json({ ok: true, token: res.locals.sessionToken || null }); });
 
-app.post('/api/skills', requireAdmin, (req, res) => res.status(201).json(upsert('skills', req.body || {})));
-app.delete('/api/skills/:id', requireAdmin, (req, res) => { removeFrom('skills', req.params.id); res.json({ ok: true, token: res.locals.sessionToken || null }); });
+app.post('/api/skills', requireAdmin, async (req, res) => res.status(201).json(await upsert('skills', req.body || {})));
+app.delete('/api/skills/:id', requireAdmin, async (req, res) => { await removeFrom('skills', req.params.id); res.json({ ok: true, token: res.locals.sessionToken || null }); });
 
-app.post('/api/services', requireAdmin, (req, res) => res.status(201).json(upsert('services', req.body || {})));
-app.delete('/api/services/:id', requireAdmin, (req, res) => { removeFrom('services', req.params.id); res.json({ ok: true, token: res.locals.sessionToken || null }); });
+app.post('/api/services', requireAdmin, async (req, res) => res.status(201).json(await upsert('services', req.body || {})));
+app.delete('/api/services/:id', requireAdmin, async (req, res) => { await removeFrom('services', req.params.id); res.json({ ok: true, token: res.locals.sessionToken || null }); });
 
-app.post('/api/timeline', requireAdmin, (req, res) => res.status(201).json(upsert('timeline', req.body || {})));
-app.delete('/api/timeline/:id', requireAdmin, (req, res) => { removeFrom('timeline', req.params.id); res.json({ ok: true, token: res.locals.sessionToken || null }); });
+app.post('/api/timeline', requireAdmin, async (req, res) => res.status(201).json(await upsert('timeline', req.body || {})));
+app.delete('/api/timeline/:id', requireAdmin, async (req, res) => { await removeFrom('timeline', req.params.id); res.json({ ok: true, token: res.locals.sessionToken || null }); });
 
 
 // ---------- Payments: Bank Transfer, JazzCash, Easypaisa ----------
@@ -378,7 +468,7 @@ function loadSettings() {
 }
 
 function loadPayments() { return readJson('payments.json', []); }
-function savePayments(list) { writeJson('payments.json', list); }
+function savePayments(list) { return writeJson('payments.json', list); }
 
 function publicBaseUrl(req) {
   return (process.env.PUBLIC_URL || (req.protocol + '://' + req.get('host'))).replace(/\/$/, '');
@@ -419,7 +509,7 @@ app.get('/api/payments/methods', (req, res) => {
   });
 });
 
-app.post('/api/payments/create', (req, res) => {
+app.post('/api/payments/create', async (req, res) => {
   const { service, amount, name, email, mobile, note, method } = req.body || {};
   const amt = Math.round(Number(amount));
   if (!service || !name || !email || !mobile || !amt || amt < 1) {
@@ -440,7 +530,7 @@ app.post('/api/payments/create', (req, res) => {
   };
   const payments = loadPayments();
   payments.push(order);
-  savePayments(payments);
+  await savePayments(payments);
   const base = publicBaseUrl(req);
 
   if (method === 'bank') {
@@ -452,7 +542,7 @@ app.post('/api/payments/create', (req, res) => {
     const jc = st.jazzcash;
     if (!jc.merchantId || !jc.password || !jc.salt) {
       if (jc.walletNumber) {
-        order.manualWallet = true; savePayments(payments);
+        order.manualWallet = true; await savePayments(payments);
         return res.status(201).json({ order: { id: order.id, amount: order.amount, status: order.status, statusToken: order.statusToken }, wallet: { provider: 'JazzCash', number: jc.walletNumber, title: jc.walletTitle, reference: order.id } });
       }
       return res.status(400).json({ error: 'JazzCash is not set up yet. The owner must add a JazzCash number or merchant credentials in Admin > Payment Settings.' });
@@ -478,7 +568,7 @@ app.post('/api/payments/create', (req, res) => {
   const ep = st.easypaisa;
   if (!ep.storeId || !ep.hashKey) {
     if (ep.walletNumber) {
-      order.manualWallet = true; savePayments(payments);
+      order.manualWallet = true; await savePayments(payments);
       return res.status(201).json({ order: { id: order.id, amount: order.amount, status: order.status, statusToken: order.statusToken }, wallet: { provider: 'Easypaisa', number: ep.walletNumber, title: ep.walletTitle, reference: order.id } });
     }
     return res.status(400).json({ error: 'Easypaisa is not set up yet. The owner must add an Easypaisa number or store credentials in Admin > Payment Settings.' });
@@ -514,13 +604,13 @@ app.get('/api/payments/:id/status', (req, res) => {
   res.json({ id: order.id, amount: order.amount, method: order.method, status: order.status, service: order.service, txnId: order.txnId || '' });
 });
 
-app.post('/api/payments/:id/claim-paid', (req, res) => {
+app.post('/api/payments/:id/claim-paid', async (req, res) => {
   const { payments, order } = findOrder(req.params.id);
   if (!order || order.statusToken !== String((req.body || {}).token || '')) return res.status(404).json({ error: 'Order not found.' });
   if (order.method !== 'bank' && !order.manualWallet) return res.status(400).json({ error: 'Only bank transfer and manual wallet orders can be claimed this way.' });
   order.status = 'Awaiting Verification';
   order.txnId = String((req.body || {}).txnRef || '').slice(0, 80);
-  savePayments(payments);
+  await savePayments(payments);
   res.json({ id: order.id, status: order.status });
 });
 
@@ -529,15 +619,15 @@ async function finishGatewayOrder(order, payments, paid, txnId, paidAmountPkr) {
     order.status = 'Paid';
     order.txnId = txnId || order.txnId;
     order.paidAt = new Date().toISOString();
-    savePayments(payments);
+    await savePayments(payments);
     await notifyOwnerPaid(order);
   } else if (paid) {
     order.status = 'Under Review';
     order.txnId = txnId || order.txnId;
-    savePayments(payments);
+    await savePayments(payments);
   } else {
     order.status = 'Failed';
-    savePayments(payments);
+    await savePayments(payments);
   }
 }
 
@@ -573,16 +663,16 @@ app.post('/api/payments/:id/verify', requireAdmin, async (req, res) => {
   if (!order) return res.status(404).json({ error: 'Order not found.' });
   order.status = 'Paid';
   order.paidAt = new Date().toISOString();
-  savePayments(payments);
+  await savePayments(payments);
   await notifyOwnerPaid(order);
   res.json(order);
 });
 
-app.post('/api/payments/:id/reject', requireAdmin, (req, res) => {
+app.post('/api/payments/:id/reject', requireAdmin, async (req, res) => {
   const { payments, order } = findOrder(req.params.id);
   if (!order) return res.status(404).json({ error: 'Order not found.' });
   order.status = 'Failed';
-  savePayments(payments);
+  await savePayments(payments);
   res.json(order);
 });
 
@@ -595,7 +685,7 @@ app.get('/api/settings/payments', requireAdmin, (req, res) => {
   });
 });
 
-app.post('/api/settings/payments', requireAdmin, (req, res) => {
+app.post('/api/settings/payments', requireAdmin, async (req, res) => {
   const st = loadSettings();
   const b = req.body || {};
   if (b.bank) ['bankName', 'accountTitle', 'accountNumber', 'iban'].forEach((k) => { if (typeof b.bank[k] === 'string') st.bank[k] = b.bank[k].trim(); });
@@ -614,14 +704,14 @@ app.post('/api/settings/payments', requireAdmin, (req, res) => {
     if (typeof b.easypaisa.walletNumber === 'string') st.easypaisa.walletNumber = b.easypaisa.walletNumber.trim();
     if (typeof b.easypaisa.walletTitle === 'string') st.easypaisa.walletTitle = b.easypaisa.walletTitle.trim();
   }
-  writeJson('settings.json', st);
+  await writeJson('settings.json', st);
   res.json({ ok: true, token: res.locals.sessionToken || null });
 });
 
 
 // ---------- User accounts ----------
 function loadUsers() { return readJson('users.json', []); }
-function saveUsers(list) { writeJson('users.json', list); }
+function saveUsers(list) { return writeJson('users.json', list); }
 function publicUser(u) { return { id: u.id, name: u.name, email: u.email, mobile: u.mobile || '', createdAt: u.createdAt }; }
 function makeUserToken(user) {
   const payload = Buffer.from(JSON.stringify({ uid: user.id, tv: user.tokenVersion || 0, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })).toString('base64url');
@@ -663,7 +753,7 @@ function verifyUserPassword(user, password) {
   return candidate.length === stored.length && crypto.timingSafeEqual(candidate, stored);
 }
 
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', async (req, res) => {
   const name = String((req.body || {}).name || '').trim().slice(0, 120);
   const email = String((req.body || {}).email || '').trim().toLowerCase().slice(0, 200);
   const password = String((req.body || {}).password || '');
@@ -674,7 +764,7 @@ app.post('/api/auth/register', (req, res) => {
   if (users.some((u) => u.email === email)) return res.status(409).json({ error: 'An account with this email already exists. Please login.' });
   const salt = crypto.randomBytes(16).toString('hex');
   const user = { id: newId(), name, email, mobile, salt, hash: hashPassword(password, salt), tokenVersion: 0, createdAt: new Date().toISOString() };
-  users.push(user); saveUsers(users);
+  users.push(user); await saveUsers(users);
   const token = setUserCookie(res, user);
   res.status(201).json({ ok: true, user: publicUser(user), token });
 });
@@ -688,12 +778,12 @@ app.post('/api/auth/login', (req, res) => {
   res.json({ ok: true, user: publicUser(user), token });
 });
 
-app.post('/api/auth/logout', (req, res) => {
+app.post('/api/auth/logout', async (req, res) => {
   const user = getUser(req);
   if (user) {
     const users = loadUsers();
     const stored = users.find((u) => u.id === user.id);
-    if (stored) { stored.tokenVersion = (stored.tokenVersion || 0) + 1; saveUsers(users); }
+    if (stored) { stored.tokenVersion = (stored.tokenVersion || 0) + 1; await saveUsers(users); }
   }
   res.setHeader('Set-Cookie', 'pf_user=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax');
   res.json({ ok: true });
@@ -701,7 +791,7 @@ app.post('/api/auth/logout', (req, res) => {
 
 app.get('/api/auth/me', requireUser, (req, res) => res.json({ user: publicUser(req.user) }));
 
-app.patch('/api/auth/profile', requireUser, (req, res) => {
+app.patch('/api/auth/profile', requireUser, async (req, res) => {
   const users = loadUsers();
   const stored = users.find((u) => u.id === req.user.id);
   if (!stored) return res.status(404).json({ error: 'User not found.' });
@@ -709,7 +799,7 @@ app.patch('/api/auth/profile', requireUser, (req, res) => {
   const mobile = String((req.body || {}).mobile || '').trim().slice(0, 30);
   if (name) stored.name = name;
   stored.mobile = mobile;
-  saveUsers(users);
+  await saveUsers(users);
   res.json({ user: publicUser(stored) });
 });
 
@@ -722,14 +812,14 @@ app.get('/api/my/orders', requireUser, (req, res) => {
   res.json(mine.slice().reverse().map(publicOrder));
 });
 
-app.post('/api/my/orders/claim', requireUser, (req, res) => {
+app.post('/api/my/orders/claim', requireUser, async (req, res) => {
   const ref = String((req.body || {}).ref || (req.body || {}).orderId || '').trim();
   const email = String((req.body || {}).email || '').trim().toLowerCase();
   const payments = loadPayments();
   const order = payments.find((o) => o.id === ref);
   if (!order || String(order.email || '').toLowerCase() !== email) return res.status(404).json({ error: 'No order found with that Order ID and email.' });
   order.userId = req.user.id;
-  savePayments(payments);
+  await savePayments(payments);
   res.json({ ok: true, order: publicOrder(order) });
 });
 
@@ -796,7 +886,7 @@ app.post('/api/messages/:id/resend', requireAdmin, async (req, res) => {
   if (!item) return res.status(404).json({ error: 'Message not found.' });
   const mail = await sendOwnerEmail(item);
   item.emailed = mail.emailed;
-  writeJson('messages.json', messages);
+  await writeJson('messages.json', messages);
   res.json({ ok: true, emailed: mail.emailed, via: mail.via });
 });
 
@@ -806,13 +896,18 @@ app.post('/api/payments/:id/status', requireAdmin, async (req, res) => {
   const status = String((req.body || {}).status || '');
   if (!['Paid', 'Under Review', 'Failed', 'Awaiting Verification', 'Pending'].includes(status)) return res.status(400).json({ error: 'Invalid status.' });
   order.status = status;
-  if (status === 'Paid') { order.paidAt = new Date().toISOString(); savePayments(payments); await notifyOwnerPaid(order); }
-  else savePayments(payments);
+  if (status === 'Paid') { order.paidAt = new Date().toISOString(); await savePayments(payments); await notifyOwnerPaid(order); }
+  else await savePayments(payments);
   res.json(order);
 });
 
+initStorage().catch((err) => {
+  console.error('Postgres storage init failed, falling back to file storage:', err.message);
+  storageMode = 'file';
+}).then(() => {
 app.listen(PORT, () => {
   console.log(`Premium Futuristic 3D Developer Portfolio running at http://localhost:${PORT}`);
   console.log(adminConfigured() ? 'Admin login is configured.' : 'Admin password not set yet: open the site, click Admin, and create your password.');
   console.log('Press Ctrl + C to stop.');
+});
 });
