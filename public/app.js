@@ -569,24 +569,34 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 
 // ---------- User accounts, dashboards, pricing, secret owner access ----------
 let currentUser = null;
-let authMode = 'login';
 function authHeaders() {
   const h = { 'Content-Type': 'application/json' };
   const t = localStorage.getItem('pf_user_token');
   if (t) h.Authorization = 'Bearer ' + t;
   return h;
 }
-function setAuthMode(mode) {
-  authMode = mode;
-  document.getElementById('authTitle').textContent = mode === 'login' ? 'Login' : 'Register';
-  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Login' : 'Create Account';
-  document.getElementById('authNameRow').hidden = mode === 'login';
-  document.getElementById('authMobileRow').hidden = mode === 'login';
-  document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
-  document.getElementById('authTabRegister').classList.toggle('active', mode === 'register');
-  document.getElementById('authStatus').textContent = '';
+function showAuthPage(pageId) {
+  document.getElementById('loginPage').hidden = pageId !== 'loginPage';
+  document.getElementById('registerPage').hidden = pageId !== 'registerPage';
+  document.body.classList.add('dash-open');
+  window.scrollTo(0, 0);
+  const first = document.querySelector('#' + pageId + ' input');
+  if (first) setTimeout(() => first.focus(), 60);
 }
-function openAuth(mode) { setAuthMode(mode || 'login'); openModal('authModal'); }
+function openLoginPage() { document.getElementById('loginStatus').textContent = ''; showAuthPage('loginPage'); }
+function openRegisterPage() { document.getElementById('registerStatus').textContent = ''; showAuthPage('registerPage'); }
+function closeAuthPages() {
+  document.getElementById('loginPage').hidden = true;
+  document.getElementById('registerPage').hidden = true;
+  if (document.getElementById('userDashPage').hidden && document.getElementById('adminDashPage').hidden && document.getElementById('loginPage').hidden && document.getElementById('registerPage').hidden) document.body.classList.remove('dash-open');
+}
+function openAuth(mode) { if (mode === 'register') openRegisterPage(); else openLoginPage(); }
+function togglePw(btn) {
+  const input = btn.parentElement.querySelector('input');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+}
 function renderAuthState() {
   const logged = Boolean(currentUser);
   document.getElementById('authActions').hidden = logged;
@@ -629,7 +639,7 @@ function showDashPage(pageId) {
 }
 function hideDashPage(pageId) {
   document.getElementById(pageId).hidden = true;
-  if (document.getElementById('userDashPage').hidden && document.getElementById('adminDashPage').hidden) document.body.classList.remove('dash-open');
+  if (document.getElementById('userDashPage').hidden && document.getElementById('adminDashPage').hidden && document.getElementById('loginPage').hidden && document.getElementById('registerPage').hidden) document.body.classList.remove('dash-open');
 }
 
 async function openUserDashboard() {
@@ -850,24 +860,43 @@ async function adminSetStatus(id, status) {
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
-  const authForm = document.getElementById('authForm');
-  if (authForm) authForm.addEventListener('submit', async (e) => {
+  async function handleAuthSubmit(e, url, body, statusId) {
     e.preventDefault();
     const f = e.target;
-    const body = { name: f.name.value.trim(), email: f.email.value.trim(), mobile: f.mobile.value.trim(), password: f.password.value };
-    const url = authMode === 'login' ? 'auth/login' : 'auth/register';
-    const r = await fetch(apiUrl(url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const out = await r.json().catch(() => ({}));
-    if (r.ok && out.token) {
-      localStorage.setItem('pf_user_token', out.token);
-      currentUser = out.user;
-      renderAuthState();
-      closeModal('authModal');
-      f.reset();
-      openUserDashboard();
-    } else {
-      document.getElementById('authStatus').textContent = out.error || 'Could not continue. Please try again.';
+    const status = document.getElementById(statusId);
+    status.textContent = '';
+    try {
+      const r = await fetch(apiUrl(url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const out = await r.json().catch(() => ({}));
+      if (r.ok && out.token) {
+        localStorage.setItem('pf_user_token', out.token);
+        currentUser = out.user;
+        renderAuthState();
+        f.reset();
+        closeAuthPages();
+        openUserDashboard();
+      } else {
+        status.textContent = out.error || 'Could not continue. Please try again.';
+      }
+    } catch (err) {
+      status.textContent = 'Network problem. Please check your connection and try again.';
     }
+  }
+  const loginForm = document.getElementById('loginForm');
+  if (loginForm) loginForm.addEventListener('submit', (e) => {
+    const f = e.target;
+    handleAuthSubmit(e, 'auth/login', { email: f.email.value.trim(), password: f.password.value }, 'loginStatus');
+  });
+  const registerForm = document.getElementById('registerForm');
+  if (registerForm) registerForm.addEventListener('submit', (e) => {
+    const f = e.target;
+    if (f.password.value !== f.confirm.value) {
+      e.preventDefault();
+      document.getElementById('registerStatus').textContent = 'Passwords do not match. Please type the same password in both fields.';
+      f.confirm.focus();
+      return;
+    }
+    handleAuthSubmit(e, 'auth/register', { name: f.name.value.trim(), email: f.email.value.trim(), mobile: f.mobile.value.trim(), password: f.password.value }, 'registerStatus');
   });
   const profileForm = document.getElementById('userProfileForm');
   if (profileForm) profileForm.addEventListener('submit', async (e) => {
