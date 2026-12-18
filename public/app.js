@@ -13,7 +13,9 @@ function esc(s) {
 // Navigate to a portfolio section (used by the 3D office assistant).
 window.__portfolioNavigate = function (sectionId) {
   const el = document.getElementById(sectionId);
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
+  if (!el) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 };
 
 // Typing effect in the hero
@@ -199,11 +201,11 @@ function renderJourney() {
 }
 
 const DESTINATIONS = [
-  ['Reception', 'office', 'The assistant starts here. Press Start Tour to begin the guided walk through the office.'],
-  ['Developer Office', 'about', 'Meet the developer: background, philosophy and career objectives.'],
+  ['Reception', 'home', 'The assistant starts here. Press Start Tour to begin the guided walk through the office.'],
+  ['Developer Office', 'home', 'Meet the developer: background, philosophy and career objectives.'],
   ['Skills Laboratory', 'skills', '32 skills across 7 categories, from languages and frameworks to systems and security.'],
   ['Project Showcase', 'projects', 'Real projects: this 3D portfolio and the LUXE-AURELIA fashion e-commerce platform.'],
-  ['Services Department', 'services', 'Web, backend, database and mobile services, with Pay Advance for project deposits.'],
+  ['Services Department', 'pricing', 'Web, backend, database and mobile services, with Pay Advance for project deposits.'],
   ['Meeting Room', 'contact', 'Discuss your project: send a message or reach me on WhatsApp, email, LinkedIn or GitHub.']
 ];
 function initDestinations() {
@@ -212,16 +214,20 @@ function initDestinations() {
   grid.innerHTML = DESTINATIONS.map((d, i) => '<button type="button" class="dest-btn' + (i === 0 ? ' active' : '') + '" onclick="pickDestination(' + i + ')">' + d[0] + '</button>').join('');
   pickDestination(0);
 }
+const DEST_DEPTS = ['reception', 'developer', 'skills', 'projects', 'services', 'meeting'];
 window.__officeDestinationChanged = function (deptKey) {
   const map = { reception: 0, developer: 1, skills: 2, projects: 3, services: 4, meeting: 5 };
-  if (map[deptKey] != null) pickDestination(map[deptKey]);
+  if (map[deptKey] != null) pickDestination(map[deptKey], true);
 };
-function pickDestination(i) {
+function pickDestination(i, fromOffice) {
   const d = DESTINATIONS[i];
   document.querySelectorAll('.dest-btn').forEach((b, j) => b.classList.toggle('active', j === i));
   document.getElementById('destInfoName').textContent = d[0];
   document.getElementById('destInfoText').textContent = d[2];
-  document.getElementById('destOpenBtn').onclick = () => { const el = document.getElementById(d[1]); if (el) el.scrollIntoView({ behavior: 'smooth' }); };
+  document.getElementById('destOpenBtn').onclick = () => window.__portfolioNavigate(d[1]);
+  if (!fromOffice && window.OfficeAssistant && typeof window.OfficeAssistant.goTo === 'function') {
+    window.OfficeAssistant.goTo(DEST_DEPTS[i], { navigate: true });
+  }
 }
 function initParticles() {
   ['particles', 'particles2'].forEach((id) => {
@@ -277,13 +283,15 @@ function copyBrief() {
 
 let adminState = { configured: false, loggedIn: false };
 async function refreshAdmin() { try { adminState = await (await fetch(apiUrl('admin/status'))).json(); } catch (e) { adminState = { configured: false, loggedIn: false }; } const l = document.getElementById('adminNavLink'); if (l) l.textContent = adminState.loggedIn ? '⚙ Dashboard' : '🔐 Admin Login'; return adminState; }
-async function openAdmin() { await refreshAdmin(); if (adminState.loggedIn) { openModal('adminDashModal'); loadMessages(); loadDashboard(); return; } document.getElementById('adminLoginTitle').textContent = adminState.configured ? 'Admin Login' : 'Create Admin Password'; document.getElementById('adminLoginBtn').textContent = adminState.configured ? 'Login' : 'Create Password'; document.getElementById('adminLoginHint').textContent = adminState.configured ? 'Only the portfolio owner can open the dashboard.' : 'First time setup: choose your admin password (at least 8 characters).'; document.getElementById('adminLoginStatus').textContent = ''; openModal('adminLoginModal'); }
-async function adminLogout() { localStorage.removeItem('pf_admin_token'); await fetch(apiUrl('/api/admin/logout'), { method: 'POST' }); await refreshAdmin(); closeModal('adminDashModal'); closeModal('inboxModal'); closeModal('manageModal'); }
-function openPay(serviceTitle) {
+async function openAdmin() { await refreshAdmin(); if (adminState.loggedIn) { openAdminDashboard(); return; } document.getElementById('adminLoginTitle').textContent = adminState.configured ? 'Admin Login' : 'Create Admin Password'; document.getElementById('adminLoginBtn').textContent = adminState.configured ? 'Login' : 'Create Password'; document.getElementById('adminLoginHint').textContent = adminState.configured ? 'Only the portfolio owner can open the dashboard.' : 'First time setup: choose your admin password (at least 8 characters).'; document.getElementById('adminLoginStatus').textContent = ''; openModal('adminLoginModal'); }
+async function adminLogout() { localStorage.removeItem('pf_admin_token'); await fetch(apiUrl('/api/admin/logout'), { method: 'POST' }); await refreshAdmin(); closeAdminDashboard(); closeModal('adminDashModal'); closeModal('inboxModal'); closeModal('manageModal'); }
+function openPay(serviceTitle, amount) {
   fillPayServices();
   document.getElementById('payModal').classList.add('open');
   const sel = document.getElementById('payService');
   if (serviceTitle && sel) { for (const opt of sel.options) { if (opt.value === serviceTitle) { sel.value = serviceTitle; break; } } }
+  const amt = document.querySelector('#payForm input[name="amount"]');
+  if (amt && amount) amt.value = amount;
   document.getElementById('payStatus').textContent = '';
   document.getElementById('payBankBox').innerHTML = '';
   document.getElementById('payOrderBox').innerHTML = '';
@@ -367,7 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (data.mobile.replace(/\D/g, '').length < 10) { document.getElementById('payStatus').textContent = 'Please enter a valid mobile number.'; return; }
     const btn = document.getElementById('paySubmitBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Creating order…'; }
     document.getElementById('payStatus').textContent = 'Creating your payment order...';
-    const res = await fetch(apiUrl('payments/create'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const res = await fetch(apiUrl('payments/create'), { method: 'POST', headers: authHeaders(), body: JSON.stringify(data) });
     const out = await res.json().catch(() => ({}));
     if (btn) { btn.disabled = false; btn.textContent = 'Create Payment Order'; }
     if (!res.ok) { document.getElementById('payStatus').textContent = out.error || 'Could not create payment. Please try again.'; return; }
@@ -405,14 +413,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   const payParams = new URLSearchParams(location.search);
   if (payParams.get('payment') && payParams.get('token')) pollOrder(payParams.get('payment'), payParams.get('token'));
-  document.getElementById('adminLoginForm').addEventListener('submit', async (e) => { e.preventDefault(); const pw = e.target.password.value; const url = adminState.configured ? '/api/admin/login' : '/api/admin/setup'; const res = await fetch(apiUrl(url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) }); const out = await res.json().catch(() => ({})); if (out.token) localStorage.setItem('pf_admin_token', out.token); if (res.ok) { e.target.reset(); closeModal('adminLoginModal'); await refreshAdmin(); openModal('adminDashModal'); loadMessages(); loadDashboard(); } else { document.getElementById('adminLoginStatus').textContent = out.error || 'Login failed.'; } });
+  document.getElementById('adminLoginForm').addEventListener('submit', async (e) => { e.preventDefault(); const pw = e.target.password.value; const url = adminState.configured ? '/api/admin/login' : '/api/admin/setup'; const res = await fetch(apiUrl(url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) }); const out = await res.json().catch(() => ({})); if (out.token) localStorage.setItem('pf_admin_token', out.token); if (res.ok) { e.target.reset(); closeModal('adminLoginModal'); await refreshAdmin(); openAdminDashboard(); } else { document.getElementById('adminLoginStatus').textContent = out.error || 'Login failed.'; } });
   refreshAdmin();
   document.getElementById('contactForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const data = { name: e.target.name.value.trim(), email: e.target.email.value.trim(), subject: e.target.subject.value.trim(), message: e.target.message.value.trim() };
     if (!data.name || !data.email || !data.message || !data.email.includes('@')) { document.getElementById('contactStatus').textContent = 'Please fill in name, a valid email, and a message.'; return; }
     document.getElementById('contactStatus').textContent = 'Sending...';
-    const res = await fetch(apiUrl('contact'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const res = await fetch(apiUrl('contact'), { method: 'POST', headers: authHeaders(), body: JSON.stringify(data) });
     const out = await res.json().catch(() => ({}));
     document.getElementById('contactStatus').textContent = res.ok ? (out.note || 'Message sent. Thank you.') : 'Could not send the message. Please try again.';
     if (res.ok) e.target.reset();
@@ -472,7 +480,7 @@ function fillPayServices() {
   const sel = document.getElementById('payService');
   if (sel && portfolio && portfolio.services && portfolio.services.length) {
     const cur = sel.value;
-    sel.innerHTML = portfolio.services.map((x) => '<option>' + esc(x.title) + '</option>').join('') + '<option>Other / Custom Project</option>';
+    sel.innerHTML = portfolio.services.map((x) => '<option>' + esc(x.title) + '</option>').join('') + '<option>Basic Website Package</option><option>Medium Website Package</option><option>Standard Website Package</option><option>Other / Custom Project</option>';
     if (cur) sel.value = cur;
   }
 }
@@ -557,3 +565,317 @@ async function loadDashboard() {
   } catch(e) {}
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+
+// ---------- User accounts, dashboards, pricing, secret owner access ----------
+let currentUser = null;
+let authMode = 'login';
+function authHeaders() {
+  const h = { 'Content-Type': 'application/json' };
+  const t = localStorage.getItem('pf_user_token');
+  if (t) h.Authorization = 'Bearer ' + t;
+  return h;
+}
+function setAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('authTitle').textContent = mode === 'login' ? 'Login' : 'Register';
+  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Login' : 'Create Account';
+  document.getElementById('authNameRow').hidden = mode === 'login';
+  document.getElementById('authMobileRow').hidden = mode === 'login';
+  document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('authTabRegister').classList.toggle('active', mode === 'register');
+  document.getElementById('authStatus').textContent = '';
+}
+function openAuth(mode) { setAuthMode(mode || 'login'); openModal('authModal'); }
+function renderAuthState() {
+  const logged = Boolean(currentUser);
+  document.getElementById('authActions').hidden = logged;
+  document.getElementById('userActions').hidden = !logged;
+  if (logged) {
+    document.getElementById('navUserName').textContent = currentUser.name.split(' ')[0];
+    document.getElementById('userDashName').textContent = currentUser.name;
+    document.getElementById('userWelcomeName').textContent = currentUser.name.split(' ')[0];
+  }
+}
+async function refreshUser() {
+  try {
+    const r = await fetch(apiUrl('auth/me'), { headers: authHeaders() });
+    currentUser = r.ok ? (await r.json()).user : null;
+    if (!r.ok) localStorage.removeItem('pf_user_token');
+  } catch (e) { currentUser = null; }
+  renderAuthState();
+  return currentUser;
+}
+async function userLogout() {
+  try { await fetch(apiUrl('auth/logout'), { method: 'POST', headers: authHeaders() }); } catch (e) {}
+  localStorage.removeItem('pf_user_token');
+  currentUser = null;
+  closeUserDashboard();
+  renderAuthState();
+}
+function openPayPackage(name, amount) { openPay(name, amount); }
+
+function toggleDashSidebar(id, force) {
+  const sb = document.getElementById(id);
+  const ov = document.getElementById(id + 'Overlay');
+  const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+  sb.classList.toggle('open', open);
+  if (ov) ov.classList.toggle('open', open);
+}
+function showDashPage(pageId) {
+  document.body.classList.add('dash-open');
+  document.getElementById(pageId).hidden = false;
+  window.scrollTo(0, 0);
+}
+function hideDashPage(pageId) {
+  document.getElementById(pageId).hidden = true;
+  if (document.getElementById('userDashPage').hidden && document.getElementById('adminDashPage').hidden) document.body.classList.remove('dash-open');
+}
+
+async function openUserDashboard() {
+  const user = await refreshUser();
+  if (!user) { openAuth('login'); return; }
+  showDashPage('userDashPage');
+  loadUserDashboard();
+}
+function closeUserDashboard() { hideDashPage('userDashPage'); toggleDashSidebar('userSidebar', false); }
+function showUserPanel(name, btn) {
+  ['overview', 'orders', 'payments', 'messages', 'profile'].forEach((n) => { document.getElementById('userPanel-' + n).hidden = n !== name; });
+  document.querySelectorAll('#userSidebar .dash-link').forEach((b) => b.classList.toggle('active', b === btn));
+  toggleDashSidebar('userSidebar', false);
+  if (name === 'orders' || name === 'payments') loadUserOrders();
+  if (name === 'messages') loadUserMessages();
+}
+function orderTimeline(o) {
+  const st = o.status || 'Pending';
+  const steps = ['Order Created', 'Payment Submitted', 'Awaiting Verification', st === 'Failed' ? 'Rejected' : 'Paid / Confirmed'];
+  let done = 1;
+  if (st === 'Awaiting Verification' || st === 'Under Review') done = 3;
+  if (st === 'Paid' || st === 'Failed') done = 4;
+  if (st === 'Pending' && o.txnId) done = 2;
+  const cls = st === 'Paid' ? 'tl-paid' : st === 'Failed' ? 'tl-failed' : 'tl-pending';
+  return '<div class="order-timeline ' + cls + '">' + steps.map((label, i) =>
+    '<div class="tl-step' + (i < done ? ' done' : '') + '"><span class="tl-dot"></span><span class="tl-label">' + esc(label) + '</span></div>'
+  ).join('') + '</div>';
+}
+function orderCard(o, withPay) {
+  const badge = o.status === 'Paid' ? '✅ Paid / Confirmed' : o.status === 'Failed' ? '❌ Rejected' : o.status === 'Under Review' ? '⚠️ Under Review' : o.status === 'Awaiting Verification' ? '⏳ Awaiting Verification' : '⏳ Pending';
+  let payHtml = '';
+  if (withPay && !['Paid', 'Failed'].includes(o.status)) {
+    payHtml = '<p class="txn-row"><input id="txn-' + esc(o.id) + '" placeholder="Transaction ID" value="' + esc(o.txnId || '') + '"> <button type="button" onclick="submitTxn(\'' + esc(o.id) + '\',\'' + esc(o.statusToken || '') + '\')">I Have Paid</button></p>';
+  }
+  return '<div class="glass card order-card"><p><strong>Order ID: ' + esc(o.id) + '</strong> · <strong>' + badge + '</strong></p><p>Service: ' + esc(o.service || '') + '<br>Amount: PKR ' + esc(o.amount) + ' · Method: ' + esc(o.method || '') + '<br>Date: ' + esc(String(o.createdAt || '').slice(0, 10)) + (o.txnId ? '<br>Transaction: ' + esc(o.txnId) : '') + '</p>' + orderTimeline(o) + payHtml + '</div>';
+}
+let myOrders = [];
+async function loadUserOrders() {
+  try {
+    const r = await fetch(apiUrl('my/orders'), { headers: authHeaders() });
+    myOrders = r.ok ? await r.json() : [];
+  } catch (e) { myOrders = []; }
+  const empty = '<p class="dim">No orders yet. Book a service or a pricing package and your order will appear here with live status.</p>';
+  document.getElementById('userOrdersList').innerHTML = myOrders.length ? myOrders.map((o) => orderCard(o, false)).join('') : empty;
+  document.getElementById('userPaymentsList').innerHTML = myOrders.length ? myOrders.map((o) => orderCard(o, true)).join('') : empty;
+  document.getElementById('userRecentOrders').innerHTML = myOrders.length ? myOrders.slice(0, 3).map((o) => orderCard(o, false)).join('') : empty;
+  const paidSum = myOrders.filter((o) => o.status === 'Paid').reduce((a, o) => a + Number(o.amount || 0), 0);
+  document.getElementById('uStatOrders').textContent = myOrders.length;
+  document.getElementById('uStatPending').textContent = myOrders.filter((o) => ['Pending', 'Awaiting Verification', 'Under Review'].includes(o.status)).length;
+  document.getElementById('uStatPaid').textContent = 'PKR ' + paidSum.toLocaleString();
+}
+async function submitTxn(id, token) {
+  const input = document.getElementById('txn-' + id);
+  const txnRef = input ? input.value.trim() : '';
+  await fetch(apiUrl('payments/') + encodeURIComponent(id) + '/claim-paid', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ token, txnRef }) });
+  loadUserOrders();
+}
+async function claimOrder() {
+  const ref = document.getElementById('claimRef').value.trim();
+  const email = document.getElementById('claimEmail').value.trim();
+  const r = await fetch(apiUrl('my/orders/claim'), { method: 'POST', headers: authHeaders(), body: JSON.stringify({ ref, email }) });
+  const out = await r.json().catch(() => ({}));
+  document.getElementById('claimStatus').textContent = r.ok ? 'Order added to your account.' : (out.error || 'Could not add that order.');
+  if (r.ok) loadUserOrders();
+}
+async function loadUserMessages() {
+  try {
+    const r = await fetch(apiUrl('my/messages'), { headers: authHeaders() });
+    const msgs = r.ok ? await r.json() : [];
+    document.getElementById('uStatMessages').textContent = msgs.length;
+    document.getElementById('userMessagesList').innerHTML = msgs.length ? msgs.map((m) =>
+      '<div class="glass card"><strong>' + esc(m.subject || 'Message') + '</strong><p>' + esc(m.message) + '</p><small>' + esc(String(m.createdAt || '').slice(0, 10)) + ' · ' + (m.emailed ? '✅ Delivered by email' : '📥 Saved in inbox') + (m.read ? ' · Read' : '') + '</small></div>'
+    ).join('') : '<p class="dim">No messages yet. Messages you send from the contact form will appear here.</p>';
+  } catch (e) { /* keep empty state */ }
+}
+async function loadUserDashboard() {
+  await loadUserOrders();
+  await loadUserMessages();
+  const f = document.getElementById('userProfileForm');
+  if (f && currentUser) { f.name.value = currentUser.name || ''; f.email.value = currentUser.email || ''; f.mobile.value = currentUser.mobile || ''; }
+}
+
+// ----- Admin full-page dashboard -----
+function mountAdminPanels() {
+  const manageMount = document.getElementById('adminManageMount');
+  const manageBox = document.querySelector('#manageModal .box');
+  if (manageMount && manageBox && !manageMount.contains(manageBox)) {
+    manageBox.querySelectorAll('button').forEach((b) => { if (b.textContent.trim() === 'Close') b.style.display = 'none'; });
+    manageMount.appendChild(manageBox);
+  }
+  const settingsMount = document.getElementById('adminSettingsMount');
+  const settingsBox = document.querySelector('#paySettingsModal .box');
+  if (settingsMount && settingsBox && !settingsMount.contains(settingsBox)) {
+    settingsBox.querySelectorAll('button').forEach((b) => { if (b.textContent.trim() === 'Close') b.style.display = 'none'; });
+    settingsMount.appendChild(settingsBox);
+  }
+}
+async function openAdminDashboard() {
+  await refreshAdmin();
+  if (!adminState.loggedIn) { openAdmin(); return; }
+  mountAdminPanels();
+  showDashPage('adminDashPage');
+  loadAdminOverview();
+  loadMessages();
+}
+function closeAdminDashboard() { hideDashPage('adminDashPage'); toggleDashSidebar('adminSidebar', false); }
+function showAdminPanel(name, btn) {
+  ['overview', 'inbox', 'payments', 'manage', 'settings'].forEach((n) => { document.getElementById('adminPanel-' + n).hidden = n !== name; });
+  document.querySelectorAll('#adminSidebar .dash-link').forEach((b) => b.classList.toggle('active', b === btn));
+  toggleDashSidebar('adminSidebar', false);
+  if (name === 'overview') loadAdminOverview();
+  if (name === 'inbox') loadAdminInbox();
+  if (name === 'payments') loadAdminPayments();
+  if (name === 'manage') loadMessages();
+  if (name === 'settings') loadPaySettings();
+}
+function barChart(series, keys, colors) {
+  const max = Math.max(1, ...series.flatMap((d) => keys.map((k) => Number(d[k] || 0))));
+  const w = 560, h = 170, pad = 26, bw = (w - pad * 2) / Math.max(1, series.length);
+  let bars = '';
+  series.forEach((d, i) => {
+    keys.forEach((k, j) => {
+      const v = Number(d[k] || 0);
+      const bh = (v / max) * (h - 46);
+      const x = pad + i * bw + j * (bw / keys.length);
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + (h - 24 - bh).toFixed(1) + '" width="' + Math.max(2, bw / keys.length - 2).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + colors[j] + '"><title>' + esc(d.label) + ' ' + esc(k) + ': ' + v + '</title></rect>';
+    });
+    if (i % 2 === 0) bars += '<text x="' + (pad + i * bw).toFixed(1) + '" y="' + (h - 6) + '" font-size="9" fill="#9aa7c7">' + esc(d.label) + '</text>';
+  });
+  const legend = keys.map((k, j) => '<span class="chart-legend"><i style="background:' + colors[j] + '"></i>' + esc(k) + '</span>').join(' ');
+  return '<div class="chart-legend-row">' + legend + '</div><svg viewBox="0 0 ' + w + ' ' + h + '" class="chart-svg" role="img">' + bars + '</svg>';
+}
+function donutChart(obj, colors) {
+  const entries = Object.entries(obj || {});
+  const total = entries.reduce((a, [, v]) => a + Number(v || 0), 0);
+  if (!total) return '<p class="dim">No data yet. This graph fills from real payments.</p>';
+  let acc = 0;
+  const r = 62, c = 2 * Math.PI * r;
+  const segs = entries.map(([k, v], i) => {
+    const frac = Number(v) / total;
+    const seg = '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + colors[i % colors.length] + '" stroke-width="22" stroke-dasharray="' + (frac * c).toFixed(1) + ' ' + c.toFixed(1) + '" stroke-dashoffset="' + (-acc * c).toFixed(1) + '" transform="rotate(-90 80 80)"><title>' + esc(k) + ': ' + v + '</title></circle>';
+    acc += frac;
+    return seg;
+  }).join('');
+  const legend = entries.map(([k, v], i) => '<div class="chart-legend"><i style="background:' + colors[i % colors.length] + '"></i>' + esc(k) + ': ' + v + '</div>').join('');
+  return '<div class="donut-wrap"><svg viewBox="0 0 160 160" class="donut-svg">' + segs + '<text x="80" y="86" text-anchor="middle" font-size="20" fill="#edf2ff" font-weight="800">' + total + '</text></svg><div>' + legend + '</div></div>';
+}
+async function loadAdminOverview() {
+  try {
+    const r = await fetch(apiUrl('admin/dashboard'));
+    if (!r.ok) return;
+    const d = await r.json();
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('aStatMessages', d.kpis.totalMessages); set('aStatUnread', d.kpis.unreadMessages);
+    set('aStatOrders', d.kpis.totalOrders); set('aStatPending', d.kpis.pendingOrders);
+    set('aStatRevenue', 'PKR ' + Number(d.kpis.revenue || 0).toLocaleString()); set('aStatUsers', d.kpis.totalUsers);
+    document.getElementById('chartMsgOrders').innerHTML = barChart(d.series14, ['messages', 'orders'], ['#22d3ee', '#8b5cf6']);
+    document.getElementById('chartRevenue').innerHTML = barChart(d.series14, ['revenue'], ['#34d399']);
+    document.getElementById('chartEmail').innerHTML = barChart(d.series14, ['emailed', 'emailFailed'], ['#22d3ee', '#f87171']);
+    document.getElementById('chartByStatus').innerHTML = donutChart(d.byStatus, ['#34d399', '#f59e0b', '#f87171', '#22d3ee', '#8b5cf6']);
+    document.getElementById('chartByMethod').innerHTML = donutChart(d.byMethod, ['#22d3ee', '#8b5cf6', '#f59e0b', '#34d399']);
+    document.getElementById('adminRecentActivity').innerHTML = d.recentActivity.length ? d.recentActivity.map((a) =>
+      '<div class="dash-msg"><b>' + esc(a.title) + '</b><span>' + esc(a.detail || '') + ' · ' + esc(String(a.at || '').slice(0, 10)) + '</span></div>'
+    ).join('') : '<p class="dim">No activity yet. Messages and orders will appear here.</p>';
+  } catch (e) { /* honest empty state stays */ }
+}
+async function loadAdminInbox() {
+  try {
+    const r = await fetch(apiUrl('messages'));
+    const msgs = r.ok ? await r.json() : [];
+    const unread = msgs.filter((m) => !m.read).length;
+    document.getElementById('adminInboxCount').textContent = msgs.length + ' message(s), ' + unread + ' unread.';
+    document.getElementById('adminInboxList').innerHTML = msgs.length ? msgs.slice().reverse().map((m) =>
+      '<div class="glass card"><strong>' + esc(m.name) + '</strong> (' + esc(m.email) + ') ' + (m.read ? '' : '<span class="pill">New</span>') + '<br><strong>' + esc(m.subject || '') + '</strong><p>' + esc(m.message) + '</p><small>' + esc(String(m.createdAt || '').slice(0, 10)) + ' · ' + (m.emailed ? '✅ Emailed' : '📥 Email pending') + '</small><br><button type="button" onclick="adminMarkRead(\'' + esc(m.id) + '\')">Mark read</button> <button type="button" onclick="adminResend(\'' + esc(m.id) + '\')">Resend email</button> <button class="ghost" type="button" onclick="adminDeleteMessage(\'' + esc(m.id) + '\')">Delete</button></div>'
+    ).join('') : '<p class="dim">No messages yet.</p>';
+  } catch (e) { /* ignore */ }
+}
+async function adminMarkRead(id) { await fetch(apiUrl('messages/') + encodeURIComponent(id) + '/read', { method: 'POST' }); loadAdminInbox(); loadMessages(); }
+async function adminResend(id) { await fetch(apiUrl('messages/') + encodeURIComponent(id) + '/resend', { method: 'POST' }); loadAdminInbox(); }
+async function adminDeleteMessage(id) { await fetch(apiUrl('messages/') + encodeURIComponent(id), { method: 'DELETE' }); loadAdminInbox(); loadMessages(); }
+async function loadAdminPayments() {
+  try {
+    const r = await fetch(apiUrl('payments'));
+    const items = r.ok ? await r.json() : [];
+    document.getElementById('adminPaymentsList').innerHTML = items.length ? items.map((p) =>
+      '<div class="glass card"><strong>' + esc(p.id) + '</strong> · PKR ' + esc(p.amount) + ' · ' + esc(p.method) + '<br>' + esc(p.service) + '<br>' + esc(p.name) + ' · ' + esc(p.email) + ' · ' + esc(p.mobile) + '<br>Status: <strong>' + esc(p.status) + '</strong>' + (p.txnId ? ' · Txn: ' + esc(p.txnId) : '') + '<br><button type="button" onclick="adminSetStatus(\'' + esc(p.id) + '\',\'Paid\')">Mark Paid</button> <button type="button" onclick="adminSetStatus(\'' + esc(p.id) + '\',\'Under Review\')">Under Review</button> <button class="ghost" type="button" onclick="adminSetStatus(\'' + esc(p.id) + '\',\'Failed\')">Reject</button></div>'
+    ).join('') : '<p class="dim">No payments yet.</p>';
+  } catch (e) { /* ignore */ }
+}
+async function adminSetStatus(id, status) {
+  await fetch(apiUrl('payments/') + encodeURIComponent(id) + '/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
+  loadAdminPayments();
+  loadAdminOverview();
+}
+
+// Secret owner access: URL hash or typed keyword opens the owner login.
+// The keyword is never printed on the public page.
+(function initSecretAdminAccess() {
+  const SECRET = 'ibraradmin';
+  let buffer = '';
+  function checkHash() {
+    const h = String(location.hash || '').toLowerCase();
+    if (h === '#admin' || h === '#/admin') {
+      history.replaceState(null, '', location.pathname + location.search);
+      openAdmin();
+    }
+  }
+  window.addEventListener('hashchange', checkHash);
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (!e.key || e.key.length !== 1) return;
+    buffer = (buffer + e.key.toLowerCase()).slice(-SECRET.length);
+    if (buffer === SECRET) { buffer = ''; openAdmin(); }
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkHash);
+  else checkHash();
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  const authForm = document.getElementById('authForm');
+  if (authForm) authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const body = { name: f.name.value.trim(), email: f.email.value.trim(), mobile: f.mobile.value.trim(), password: f.password.value };
+    const url = authMode === 'login' ? 'auth/login' : 'auth/register';
+    const r = await fetch(apiUrl(url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const out = await r.json().catch(() => ({}));
+    if (r.ok && out.token) {
+      localStorage.setItem('pf_user_token', out.token);
+      currentUser = out.user;
+      renderAuthState();
+      closeModal('authModal');
+      f.reset();
+      openUserDashboard();
+    } else {
+      document.getElementById('authStatus').textContent = out.error || 'Could not continue. Please try again.';
+    }
+  });
+  const profileForm = document.getElementById('userProfileForm');
+  if (profileForm) profileForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const r = await fetch(apiUrl('auth/profile'), { method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ name: e.target.name.value.trim(), mobile: e.target.mobile.value.trim() }) });
+    const out = await r.json().catch(() => ({}));
+    if (r.ok) { currentUser = out.user; renderAuthState(); document.getElementById('userProfileStatus').textContent = 'Profile saved.'; }
+    else document.getElementById('userProfileStatus').textContent = out.error || 'Could not save profile.';
+  });
+  refreshUser();
+});

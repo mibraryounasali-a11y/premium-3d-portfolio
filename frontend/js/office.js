@@ -139,10 +139,10 @@ const DIALOGUES = {
 /* Tour options shown in #office-options. `dialogue` is the DIALOGUES key,
    `section` is the page section id passed to window.__portfolioNavigate. */
 const OPTIONS = [
-  { key: 'developer', label: 'Meet the Developer', dept: 'developer', dialogue: 'developer', section: 'about' },
+  { key: 'developer', label: 'Meet the Developer', dept: 'developer', dialogue: 'developer', section: 'home' },
   { key: 'skills', label: 'Explore Skills', dept: 'skills', dialogue: 'skills', section: 'skills' },
   { key: 'projects', label: 'View Projects', dept: 'projects', dialogue: 'projects', section: 'projects' },
-  { key: 'services', label: 'Discover Services', dept: 'services', dialogue: 'services', section: 'services' },
+  { key: 'services', label: 'Discover Services', dept: 'services', dialogue: 'services', section: 'pricing' },
   { key: 'contact', label: 'Contact the Developer', dept: 'meeting', dialogue: 'contact', section: 'contact' },
   { key: 'goodbye', label: 'Say goodbye', dept: 'reception', dialogue: 'goodbye', section: null },
 ];
@@ -150,11 +150,11 @@ const OPTIONS = [
 /* 3D layout (x right, z towards the camera). The central aisle is x = 0;
    every desk sits off the aisle, so no walk path ever crosses a desk. */
 const DEPARTMENTS = {
-  reception: { label: 'Reception', section: null, stand: [0, 3.6], desk: [-2.6, 3.6], color: '#22d3ee' },
-  developer: { label: 'Developer Office', section: 'about', stand: [-5.0, -3.0], desk: [-6.2, -3.4], color: '#38bdf8' },
+  reception: { label: 'Reception', section: 'home', stand: [0, 3.6], desk: [-2.6, 3.6], color: '#22d3ee' },
+  developer: { label: 'Developer Office', section: 'home', stand: [-5.0, -3.0], desk: [-6.2, -3.4], color: '#38bdf8' },
   skills: { label: 'Skills Laboratory', section: 'skills', stand: [5.0, -3.0], desk: [6.2, -3.4], color: '#a78bfa' },
   projects: { label: 'Project Showcase', section: 'projects', stand: [-5.0, 0.4], desk: [-6.2, 0.0], color: '#34d399' },
-  services: { label: 'Services Department', section: 'services', stand: [5.0, 0.4], desk: [6.2, 0.0], color: '#f59e0b' },
+  services: { label: 'Services Department', section: 'pricing', stand: [5.0, 0.4], desk: [6.2, 0.0], color: '#f59e0b' },
   meeting: { label: 'Meeting Room', section: 'contact', stand: [0, -3.2], desk: [0, -4.5], color: '#f472b6' },
 };
 
@@ -366,7 +366,7 @@ function ensureNavigate() {
   if (typeof window.__portfolioNavigate !== 'function') {
     window.__portfolioNavigate = function (sectionId) {
       const target = document.getElementById(sectionId);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target) { const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
     };
   }
 }
@@ -636,7 +636,7 @@ function makeLabelSprite(text) {
   const texture = new THREE.CanvasTexture(canvas);
   if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
-  sprite.scale.set(1.7, 0.43, 1);
+  sprite.scale.set(1.55, 0.39, 1);
   return sprite;
 }
 
@@ -876,9 +876,12 @@ function buildDepartment(key, def) {
   ring.position.set(def.stand[0], 0.021, def.stand[1]);
   group.add(ring);
 
-  // Floating label above the desk.
+  // Floating label above the desk. Heights are staggered by row so
+  // labels from the back, middle and front rows never overlap on
+  // screen from the home camera: back row highest, middle lowest.
   const label = makeLabelSprite(def.label);
-  label.position.set(def.desk[0] * 0.85, 2.5, def.desk[1]);
+  const labelY = def.desk[1] <= -3 ? 3.2 : (def.desk[1] >= 3 ? 2.8 : 2.1);
+  label.position.set(def.desk[0] * 0.8, labelY, def.desk[1]);
   group.add(label);
   return group;
 }
@@ -928,9 +931,10 @@ function buildOffice() {
   grid.material.opacity = 0.35;
   scene.add(grid);
 
-  // Back wall with a glowing top strip, for depth.
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(18, 4.4, 0.2), makeMaterial(0x16233f, { roughness: 0.85 }));
-  wall.position.set(0, 2.2, -6.4);
+  // Back wall with glowing strips, for depth. Tall enough that the
+  // home camera sees wall, not empty background, at the top.
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(18, 8.4, 0.2), makeMaterial(0x16233f, { roughness: 0.85 }));
+  wall.position.set(0, 4.2, -6.4);
   wall.receiveShadow = true;
   scene.add(wall);
   const strip = new THREE.Mesh(
@@ -939,6 +943,12 @@ function buildOffice() {
   );
   strip.position.set(0, 3.0, -6.28);
   scene.add(strip);
+  const topStrip = new THREE.Mesh(
+    new THREE.BoxGeometry(18, 0.08, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0x0b1220, emissive: 0x8b5cf6, emissiveIntensity: 1.0 })
+  );
+  topStrip.position.set(0, 7.4, -6.28);
+  scene.add(topStrip);
 
   // Departments + the reception chair the assistant sits on.
   Object.keys(DEPARTMENTS).forEach((key) => scene.add(buildDepartment(key, DEPARTMENTS[key])));
@@ -1188,16 +1198,24 @@ function speakDeptDialogue(deptKey) {
 function goTo(deptKey, opts) {
   opts = opts || {};
   const speakIt = opts.speak !== false && !opts.silent;
-  const navigate = opts.navigate === true;
+  // Destination clicks and Talk commands walk AND scroll the page to the
+  // matching section. Only scroll-sync passes navigate:false / silent.
+  const navigate = opts.navigate !== false && !opts.silent;
   const def = DEPARTMENTS[deptKey];
   if (!def) return;
 
-  navigatingUntil = Date.now() + 2000; // manual navigation beats scroll sync
+  navigatingUntil = Date.now() + (navigate ? 4500 : 2000); // manual navigation beats scroll sync
   currentDepartment = deptKey;
   tourStarted = true;
   if (typeof window.__officeDestinationChanged === 'function') window.__officeDestinationChanged(deptKey);
   if (el.start) el.start.disabled = true;
   markActiveOption();
+
+  const scrollToSection = () => {
+    if (navigate && def.section && typeof window.__portfolioNavigate === 'function') {
+      window.__portfolioNavigate(def.section);
+    }
+  };
 
   const arrive = () => {
     facePoint(0, 0); // present the department towards the room centre
@@ -1208,11 +1226,11 @@ function goTo(deptKey, opts) {
       new THREE.Vector3(cam.pos.x, cam.pos.y, cam.pos.z),
       new THREE.Vector3(cam.look.x, cam.look.y, cam.look.z)
     );
+    // Speak the introduction on arrival so speech never overwrites the
+    // WALKING state while the avatar is still moving.
+    if (speakIt) speakDeptDialogue(deptKey);
     later(() => {
       if (state === 'INTRODUCING') setState('IDLE');
-      if (navigate && def.section && typeof window.__portfolioNavigate === 'function') {
-        later(() => window.__portfolioNavigate(def.section), 2600);
-      }
     }, 1100);
   };
 
@@ -1220,18 +1238,25 @@ function goTo(deptKey, opts) {
     // No 3D: still speak, still navigate, still update the bubble.
     if (speakIt) speakDeptDialogue(deptKey);
     else if (opts.silent) { const opt = OPTIONS.find((o) => o.dept === deptKey); if (opt) setBubble(opt.dialogue); }
-    if (navigate && def.section) later(() => window.__portfolioNavigate(def.section), 900);
+    if (navigate && def.section) later(scrollToSection, 900);
     return;
   }
 
   if (state === 'SITTING') setState('IDLE'); // stand up (pose blends up)
-  if (speakIt) speakDeptDialogue(deptKey);
-  else if (opts.silent) { const opt = OPTIONS.find((o) => o.dept === deptKey); if (opt) setBubble(opt.dialogue); }
+  if (opts.silent) { const opt = OPTIONS.find((o) => o.dept === deptKey); if (opt) setBubble(opt.dialogue); }
 
   const from = { x: assistant.position.x, z: assistant.position.z };
   const to = { x: def.stand[0], z: def.stand[1] };
-  if (Math.hypot(to.x - from.x, to.z - from.z) < 0.05) { arrive(); return; }
+  if (Math.hypot(to.x - from.x, to.z - from.z) < 0.05) { arrive(); scrollToSection(); return; }
+  // Walking label while moving; the dialogue itself speaks on arrival.
+  if (speakIt && el.bubbleText) {
+    el.bubbleText.textContent = 'Walking to ' + def.label + '…';
+    if (el.bubble) el.bubble.classList.add('show');
+  }
   startWalk(buildPath(from, to), arrive);
+  // Scroll the page to the matching section while the walk animation
+  // keeps running in the office (once per click/command).
+  later(scrollToSection, 700);
 }
 
 function startTour() {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muhammad Ibrar | Full Stack Developer</title>
 <meta name="description" content="Premium futuristic portfolio of Muhammad Ibrar, Full Stack Developer, Backend Engineer and Mobile App Developer.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=20261217m">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=20261218u">
 </head>
 <body>
 <div id="loading"><div class="loader-wrap"><div class="loader-ring"></div><img class="loader-avatar" width="96" height="96" src="assets/avatar-3d.jpg" alt=""></div><p class="loader-text">LOADING PORTFOLIO</p><div class="loader-track"><div class="loader-bar"></div></div></div>
@@ -15,9 +15,9 @@
   <div class="nav">
     <a class="brand" href="#home"><img class="brand-avatar" width="40" height="40" src="assets/avatar-3d.jpg" alt="Muhammad Ibrar avatar"><span class="brand-text"><span class="brand-name">Muhammad Ibrar</span><span class="brand-role">FULL STACK DEVELOPER</span></span></a>
     <nav class="nav-links" id="navLinks">
-      <a href="#home">Home</a><a href="#office">Office</a><a href="about.html">About</a><a href="#skills">Skills</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="contact.html">Contact</a>
+      <a href="#home">Home</a><a href="#office">Office</a><a href="about.html">About</a><a href="#skills">Skills</a><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="contact.html">Contact</a>
     </nav>
-    <span class="nav-actions"><button class="admin-pill" id="adminNavLink" type="button" onclick="openAdmin()">🔐 Admin Login</button><button class="burger" onclick="toggleMenu()" type="button" aria-label="Menu">☰</button></span>
+    <span class="nav-actions"><span id="authActions"><button class="admin-pill" type="button" onclick="openAuth('login')">Login</button> <button class="admin-pill" type="button" onclick="openAuth('register')">Register</button></span><span id="userActions" hidden><button class="admin-pill" type="button" onclick="openUserDashboard()">👤 <span id="navUserName">Account</span></button> <button class="admin-pill ghost-pill" type="button" onclick="userLogout()">Logout</button></span><button class="burger" onclick="toggleMenu()" type="button" aria-label="Menu">☰</button></span>
   </div>
 </header>
 <main>
@@ -138,6 +138,65 @@
     </div>
   </section>
 
+
+  <section id="pricing" class="alt">
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">Pricing Packages</p><h2>Website Packages &amp; Prices</h2><p class="head-sub">Clear prices with clear features. Choose a package and book it with a secure advance payment.</p><div class="head-line"></div></div>
+      <div class="pricing-grid">
+        <div class="glass card price-card">
+          <h3>Basic</h3>
+          <p class="price-amount">PKR 25,000</p>
+          <p class="price-sub">Best for a simple business or portfolio website.</p>
+          <ul class="price-features">
+            <li>Up to 5 pages website</li>
+            <li>Mobile responsive design</li>
+            <li>Contact form with email delivery</li>
+            <li>Basic animations</li>
+            <li>Social media links</li>
+            <li>WhatsApp chat button</li>
+            <li>Delivery in 5 to 7 days</li>
+            <li>1 revision round</li>
+          </ul>
+          <button type="button" onclick="openPayPackage('Basic Website Package', 25000)">Book Basic →</button>
+        </div>
+        <div class="glass card price-card featured">
+          <span class="price-badge">Most Popular</span>
+          <h3>Medium</h3>
+          <p class="price-amount">PKR 45,000</p>
+          <p class="price-sub">Best for growing businesses that need more pages and control.</p>
+          <ul class="price-features">
+            <li>Everything in Basic</li>
+            <li>Up to 10 pages</li>
+            <li>Admin panel to edit content</li>
+            <li>Blog or gallery section</li>
+            <li>Google Maps and SEO basics</li>
+            <li>JazzCash / NayaPay payment advance</li>
+            <li>Delivery in 10 to 14 days</li>
+            <li>2 revision rounds</li>
+          </ul>
+          <button type="button" onclick="openPayPackage('Medium Website Package', 45000)">Book Medium →</button>
+        </div>
+        <div class="glass card price-card">
+          <h3>Standard</h3>
+          <p class="price-amount">PKR 60,000</p>
+          <p class="price-sub">Best for a full web application with users and tracking.</p>
+          <ul class="price-features">
+            <li>Everything in Medium</li>
+            <li>User login and dashboard</li>
+            <li>Orders and payments tracking</li>
+            <li>Database driven content</li>
+            <li>Analytics dashboard with graphs</li>
+            <li>Urdu / English assistant</li>
+            <li>Delivery in 3 to 4 weeks</li>
+            <li>3 revision rounds</li>
+            <li>1 month free support</li>
+          </ul>
+          <button type="button" onclick="openPayPackage('Standard Website Package', 60000)">Book Standard →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="projects" class="alt">
     <div class="wrap">
       <div class="section-head"><p class="kicker">Portfolio</p><h2>Project Gallery</h2><p class="head-sub">Selected real work: a premium e-commerce platform and this 3D portfolio.</p><div class="head-line"></div></div>
@@ -204,6 +263,100 @@
 
 <button id="assistantBtn" type="button" onclick="document.getElementById('office').scrollIntoView({behavior:'smooth'})">🤖 Assistant</button>
 <button id="topBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+
+<div class="modal" id="authModal"><div class="box"><button class="modal-x" type="button" onclick="closeModal('authModal')" aria-label="Close">✕</button><h2 id="authTitle">Login</h2><p class="dash-sub">Login to track your orders and payments in your own dashboard.</p>
+<div class="auth-tabs"><button type="button" id="authTabLogin" class="filter-btn active" onclick="setAuthMode('login')">Login</button><button type="button" id="authTabRegister" class="filter-btn" onclick="setAuthMode('register')">Register</button></div>
+<form id="authForm">
+<label id="authNameRow" hidden>Full name<input name="name" placeholder="Your name"></label>
+<label>Email<input name="email" type="email" required placeholder="you@example.com"></label>
+<label id="authMobileRow" hidden>Mobile (optional)<input name="mobile" placeholder="03xx xxxxxxx"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+<p><button type="submit" id="authSubmitBtn">Login</button></p>
+</form><p id="authStatus"></p></div></div>
+
+<section id="userDashPage" class="dash-page" hidden>
+  <button class="dash-burger" type="button" onclick="toggleDashSidebar('userSidebar')" aria-label="Open menu">☰</button>
+  <div class="dash-overlay" id="userSidebarOverlay" onclick="toggleDashSidebar('userSidebar', false)"></div>
+  <aside class="dash-sidebar" id="userSidebar">
+    <div class="dash-brand">👤 <span id="userDashName">My Account</span></div>
+    <nav class="dash-nav">
+      <button type="button" class="dash-link active" onclick="showUserPanel('overview', this)">Dashboard</button>
+      <button type="button" class="dash-link" onclick="showUserPanel('orders', this)">My Orders</button>
+      <button type="button" class="dash-link" onclick="showUserPanel('payments', this)">Payments</button>
+      <button type="button" class="dash-link" onclick="showUserPanel('messages', this)">My Messages</button>
+      <button type="button" class="dash-link" onclick="showUserPanel('profile', this)">Profile</button>
+      <button type="button" class="dash-link" onclick="closeUserDashboard()">Back to Website</button>
+      <button type="button" class="dash-link" onclick="userLogout()">Logout</button>
+    </nav>
+  </aside>
+  <div class="dash-main">
+    <div class="dash-panel" id="userPanel-overview">
+      <h2>Welcome, <span id="userWelcomeName">User</span></h2>
+      <div class="dash-stats"><div class="dash-stat"><b id="uStatOrders">0</b><span>Total Orders</span></div><div class="dash-stat"><b id="uStatPending">0</b><span>Pending Payments</span></div><div class="dash-stat"><b id="uStatPaid">PKR 0</b><span>Paid Amount</span></div><div class="dash-stat"><b id="uStatMessages">0</b><span>Messages Sent</span></div></div>
+      <h3 class="dash-h">Recent Orders</h3><div id="userRecentOrders"><p class="dim">Loading...</p></div>
+    </div>
+    <div class="dash-panel" id="userPanel-orders" hidden>
+      <h2>My Orders</h2>
+      <div class="glass card claim-card"><h3>Add an earlier order</h3><p class="dim">Placed an order before registering? Enter its Order ID and the email used for the order.</p><p><input id="claimRef" placeholder="Order ID"> <input id="claimEmail" type="email" placeholder="Order email"> <button type="button" onclick="claimOrder()">Add Order</button></p><p id="claimStatus"></p></div>
+      <div id="userOrdersList"><p class="dim">Loading...</p></div>
+    </div>
+    <div class="dash-panel" id="userPanel-payments" hidden>
+      <h2>Payments</h2><p class="dim">Submit your transaction ID here after sending the advance, and watch your payment status update live.</p>
+      <div id="userPaymentsList"><p class="dim">Loading...</p></div>
+    </div>
+    <div class="dash-panel" id="userPanel-messages" hidden>
+      <h2>My Messages</h2><div id="userMessagesList"><p class="dim">Loading...</p></div>
+    </div>
+    <div class="dash-panel" id="userPanel-profile" hidden>
+      <h2>Profile</h2>
+      <form id="userProfileForm"><label>Full name<input name="name"></label><label>Email<input name="email" type="email" disabled></label><label>Mobile<input name="mobile" placeholder="03xx xxxxxxx"></label><p><button type="submit">Save Profile</button></p></form><p id="userProfileStatus"></p>
+    </div>
+  </div>
+</section>
+
+<section id="adminDashPage" class="dash-page" hidden>
+  <button class="dash-burger" type="button" onclick="toggleDashSidebar('adminSidebar')" aria-label="Open menu">☰</button>
+  <div class="dash-overlay" id="adminSidebarOverlay" onclick="toggleDashSidebar('adminSidebar', false)"></div>
+  <aside class="dash-sidebar" id="adminSidebar">
+    <div class="dash-brand">⚙ Owner Dashboard</div>
+    <nav class="dash-nav">
+      <button type="button" class="dash-link active" onclick="showAdminPanel('overview', this)">Overview</button>
+      <button type="button" class="dash-link" onclick="showAdminPanel('inbox', this)">Inbox</button>
+      <button type="button" class="dash-link" onclick="showAdminPanel('payments', this)">Payments</button>
+      <button type="button" class="dash-link" onclick="showAdminPanel('manage', this)">Manage</button>
+      <button type="button" class="dash-link" onclick="showAdminPanel('settings', this)">Payment Settings</button>
+      <button type="button" class="dash-link" onclick="closeAdminDashboard()">Back to Website</button>
+      <button type="button" class="dash-link" onclick="adminLogout()">Logout</button>
+    </nav>
+  </aside>
+  <div class="dash-main">
+    <div class="dash-panel" id="adminPanel-overview">
+      <h2>Overview</h2>
+      <div class="dash-stats"><div class="dash-stat"><b id="aStatMessages">0</b><span>Total Messages</span></div><div class="dash-stat"><b id="aStatUnread">0</b><span>Unread</span></div><div class="dash-stat"><b id="aStatOrders">0</b><span>Total Orders</span></div><div class="dash-stat"><b id="aStatPending">0</b><span>Pending Payments</span></div><div class="dash-stat"><b id="aStatRevenue">PKR 0</b><span>Revenue (Paid)</span></div><div class="dash-stat"><b id="aStatUsers">0</b><span>Registered Users</span></div></div>
+      <div class="chart-grid">
+        <div class="glass card chart-card"><h3>Messages &amp; Orders (14 days)</h3><div id="chartMsgOrders"></div></div>
+        <div class="glass card chart-card"><h3>Revenue (14 days)</h3><div id="chartRevenue"></div></div>
+        <div class="glass card chart-card"><h3>Payments by Status</h3><div id="chartByStatus"></div></div>
+        <div class="glass card chart-card"><h3>Payments by Method</h3><div id="chartByMethod"></div></div>
+        <div class="glass card chart-card"><h3>Email Delivery (14 days)</h3><div id="chartEmail"></div></div>
+        <div class="glass card chart-card"><h3>Recent Activity</h3><div id="adminRecentActivity"><p class="dim">Loading...</p></div></div>
+      </div>
+    </div>
+    <div class="dash-panel" id="adminPanel-inbox" hidden>
+      <h2>Inbox</h2><p id="adminInboxCount" class="dim"></p><div id="adminInboxList"><p class="dim">Loading...</p></div>
+    </div>
+    <div class="dash-panel" id="adminPanel-payments" hidden>
+      <h2>Payments</h2><div id="adminPaymentsList"><p class="dim">Loading...</p></div>
+    </div>
+    <div class="dash-panel" id="adminPanel-manage" hidden>
+      <h2>Manage</h2><div id="adminManageMount"></div>
+    </div>
+    <div class="dash-panel" id="adminPanel-settings" hidden>
+      <h2>Payment Settings</h2><div id="adminSettingsMount"></div>
+    </div>
+  </div>
+</section>
 
 <div class="modal" id="projectModal"><div class="box project-box"><button class="modal-x" type="button" onclick="closeModal('projectModal')" aria-label="Close">✕</button><div id="projectDetail"></div></div></div>
 
@@ -321,9 +474,9 @@
   <p><button class="ghost" type="button" onclick="closeModal('manageModal')">Close</button></p>
 </div></div>
 
-<script src="js/gsap.min.js?v=20261217m" defer></script>
-<script src="config.js?v=20261217m"></script>
-<script src="app.js?v=20261217m" defer></script>
-<script type="module" src="js/office.js?v=20261217m"></script>
+<script src="js/gsap.min.js?v=20261218u" defer></script>
+<script src="config.js?v=20261218u"></script>
+<script src="app.js?v=20261218u" defer></script>
+<script type="module" src="js/office.js?v=20261218u"></script>
 </body>
 </html>

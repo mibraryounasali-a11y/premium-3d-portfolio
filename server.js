@@ -22,7 +22,7 @@ app.use((req, res, next) => {
   if (origin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   }
   if (req.method === 'OPTIONS') return res.sendStatus(204);
@@ -277,7 +277,8 @@ app.post('/api/contact', async (req, res) => {
     return res.status(400).json({ error: 'Name, email and message are required.' });
   }
   const messages = readJson('messages.json', []);
-  const saved = { id: newId(), name, email, subject: subject || '', message, read: false, createdAt: new Date().toISOString(), emailed: false };
+  const contactUser = getUser(req);
+  const saved = { id: newId(), userId: contactUser ? contactUser.id : null, name, email, subject: subject || '', message, read: false, createdAt: new Date().toISOString(), emailed: false };
   const mail = await sendOwnerEmail(saved);
   saved.emailed = mail.emailed;
   messages.push(saved);
@@ -428,7 +429,9 @@ app.post('/api/payments/create', (req, res) => {
     return res.status(400).json({ error: 'Choose a payment method: bank, jazzcash or easypaisa.' });
   }
   const st = loadSettings();
+  const orderUser = getUser(req);
   const order = {
+    userId: orderUser ? orderUser.id : null,
     id: 'PF' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(),
     service: String(service).slice(0, 160), amount: amt, currency: 'PKR', method,
     name: String(name).slice(0, 120), email: String(email).slice(0, 160), mobile: String(mobile).slice(0, 30),
@@ -613,6 +616,199 @@ app.post('/api/settings/payments', requireAdmin, (req, res) => {
   }
   writeJson('settings.json', st);
   res.json({ ok: true, token: res.locals.sessionToken || null });
+});
+
+
+// ---------- User accounts ----------
+function loadUsers() { return readJson('users.json', []); }
+function saveUsers(list) { writeJson('users.json', list); }
+function publicUser(u) { return { id: u.id, name: u.name, email: u.email, mobile: u.mobile || '', createdAt: u.createdAt }; }
+function makeUserToken(user) {
+  const payload = Buffer.from(JSON.stringify({ uid: user.id, tv: user.tokenVersion || 0, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })).toString('base64url');
+  const sig = crypto.createHmac('sha256', adminSecret()).update('user:' + payload).digest('base64url');
+  return payload + '.' + sig;
+}
+function getUser(req) {
+  const authHeader = req.headers.authorization || '';
+  const token = (authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '') || parseCookies(req).pf_user;
+  if (!token) return null;
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig) return null;
+  const expected = crypto.createHmac('sha256', adminSecret()).update('user:' + payload).digest('base64url');
+  const a = Buffer.from(sig); const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data.exp || data.exp <= Date.now()) return null;
+    const user = loadUsers().find((u) => u.id === data.uid);
+    if (!user || (user.tokenVersion || 0) !== (data.tv || 0)) return null;
+    return user;
+  } catch (e) { return null; }
+}
+function requireUser(req, res, next) {
+  const user = getUser(req);
+  if (!user) return res.status(401).json({ error: 'Login required.' });
+  req.user = user;
+  return next();
+}
+function setUserCookie(res, user) {
+  const token = makeUserToken(user);
+  res.setHeader('Set-Cookie', 'pf_user=' + token + '; HttpOnly; Path=/; Max-Age=' + 7 * 24 * 60 * 60 + '; SameSite=Lax');
+  return token;
+}
+function verifyUserPassword(user, password) {
+  if (!user || !user.salt || !user.hash) return false;
+  const candidate = Buffer.from(hashPassword(password, user.salt), 'hex');
+  const stored = Buffer.from(user.hash, 'hex');
+  return candidate.length === stored.length && crypto.timingSafeEqual(candidate, stored);
+}
+
+app.post('/api/auth/register', (req, res) => {
+  const name = String((req.body || {}).name || '').trim().slice(0, 120);
+  const email = String((req.body || {}).email || '').trim().toLowerCase().slice(0, 200);
+  const password = String((req.body || {}).password || '');
+  const mobile = String((req.body || {}).mobile || '').trim().slice(0, 30);
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Name and a valid email are required.' });
+  if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+  const users = loadUsers();
+  if (users.some((u) => u.email === email)) return res.status(409).json({ error: 'An account with this email already exists. Please login.' });
+  const salt = crypto.randomBytes(16).toString('hex');
+  const user = { id: newId(), name, email, mobile, salt, hash: hashPassword(password, salt), tokenVersion: 0, createdAt: new Date().toISOString() };
+  users.push(user); saveUsers(users);
+  const token = setUserCookie(res, user);
+  res.status(201).json({ ok: true, user: publicUser(user), token });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const email = String((req.body || {}).email || '').trim().toLowerCase();
+  const password = String((req.body || {}).password || '');
+  const user = loadUsers().find((u) => u.email === email);
+  if (!verifyUserPassword(user, password)) return res.status(401).json({ error: 'Wrong email or password.' });
+  const token = setUserCookie(res, user);
+  res.json({ ok: true, user: publicUser(user), token });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  const user = getUser(req);
+  if (user) {
+    const users = loadUsers();
+    const stored = users.find((u) => u.id === user.id);
+    if (stored) { stored.tokenVersion = (stored.tokenVersion || 0) + 1; saveUsers(users); }
+  }
+  res.setHeader('Set-Cookie', 'pf_user=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax');
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', requireUser, (req, res) => res.json({ user: publicUser(req.user) }));
+
+app.patch('/api/auth/profile', requireUser, (req, res) => {
+  const users = loadUsers();
+  const stored = users.find((u) => u.id === req.user.id);
+  if (!stored) return res.status(404).json({ error: 'User not found.' });
+  const name = String((req.body || {}).name || '').trim().slice(0, 120);
+  const mobile = String((req.body || {}).mobile || '').trim().slice(0, 30);
+  if (name) stored.name = name;
+  stored.mobile = mobile;
+  saveUsers(users);
+  res.json({ user: publicUser(stored) });
+});
+
+function publicOrder(o) {
+  return { id: o.id, service: o.service, amount: o.amount, currency: o.currency || 'PKR', method: o.method, status: o.status, txnId: o.txnId || '', createdAt: o.createdAt, paidAt: o.paidAt || null, statusToken: o.statusToken, manualWallet: Boolean(o.manualWallet) };
+}
+
+app.get('/api/my/orders', requireUser, (req, res) => {
+  const mine = loadPayments().filter((o) => o.userId === req.user.id || String(o.email || '').toLowerCase() === req.user.email);
+  res.json(mine.slice().reverse().map(publicOrder));
+});
+
+app.post('/api/my/orders/claim', requireUser, (req, res) => {
+  const ref = String((req.body || {}).ref || (req.body || {}).orderId || '').trim();
+  const email = String((req.body || {}).email || '').trim().toLowerCase();
+  const payments = loadPayments();
+  const order = payments.find((o) => o.id === ref);
+  if (!order || String(order.email || '').toLowerCase() !== email) return res.status(404).json({ error: 'No order found with that Order ID and email.' });
+  order.userId = req.user.id;
+  savePayments(payments);
+  res.json({ ok: true, order: publicOrder(order) });
+});
+
+app.get('/api/my/messages', requireUser, (req, res) => {
+  const mine = readJson('messages.json', []).filter((m) => m.userId === req.user.id || String(m.email || '').toLowerCase() === req.user.email);
+  res.json(mine.slice().reverse().map((m) => ({ id: m.id, subject: m.subject || '', message: m.message, emailed: Boolean(m.emailed), read: Boolean(m.read), createdAt: m.createdAt })));
+});
+
+// ---------- Admin analytics dashboard ----------
+app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
+  const messages = readJson('messages.json', []);
+  const payments = loadPayments();
+  const users = loadUsers();
+  const days = [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
+    days.push({ date: d.toISOString().slice(0, 10), label: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), messages: 0, orders: 0, revenue: 0, emailed: 0, emailFailed: 0 });
+  }
+  const byDate = {}; days.forEach((d) => { byDate[d.date] = d; });
+  messages.forEach((m) => {
+    const key = String(m.createdAt || '').slice(0, 10);
+    if (byDate[key]) { byDate[key].messages += 1; if (m.emailed) byDate[key].emailed += 1; else byDate[key].emailFailed += 1; }
+  });
+  const byStatus = {}; const byMethod = {};
+  let revenue = 0; let paidCount = 0;
+  payments.forEach((o) => {
+    const key = String(o.createdAt || '').slice(0, 10);
+    if (byDate[key]) byDate[key].orders += 1;
+    byStatus[o.status] = (byStatus[o.status] || 0) + 1;
+    byMethod[o.method] = (byMethod[o.method] || 0) + 1;
+    if (o.status === 'Paid') {
+      revenue += Number(o.amount || 0); paidCount += 1;
+      const pkey = String(o.paidAt || o.createdAt || '').slice(0, 10);
+      if (byDate[pkey]) byDate[pkey].revenue += Number(o.amount || 0);
+    }
+  });
+  const activity = []
+    .concat(messages.map((m) => ({ type: 'message', at: m.createdAt, title: 'Message from ' + (m.name || 'Visitor'), detail: (m.subject || m.message || '').slice(0, 90) })))
+    .concat(payments.map((o) => ({ type: 'order', at: o.paidAt || o.createdAt, title: 'Order ' + o.id + ' · ' + o.status, detail: (o.service || '') + ' · PKR ' + o.amount + ' · ' + o.method })))
+    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, 12);
+  res.json({
+    kpis: {
+      totalMessages: messages.length,
+      unreadMessages: messages.filter((m) => !m.read).length,
+      totalOrders: payments.length,
+      pendingOrders: payments.filter((o) => ['Pending', 'Awaiting Verification', 'Under Review'].includes(o.status)).length,
+      paidOrders: paidCount,
+      revenue,
+      totalUsers: users.length,
+      emailsDelivered: messages.filter((m) => m.emailed).length,
+      emailsFailed: messages.filter((m) => !m.emailed).length,
+    },
+    series14: days,
+    byStatus,
+    byMethod,
+    recentActivity: activity,
+  });
+});
+
+app.post('/api/messages/:id/resend', requireAdmin, async (req, res) => {
+  const messages = readJson('messages.json', []);
+  const item = messages.find((m) => m.id === String(req.params.id));
+  if (!item) return res.status(404).json({ error: 'Message not found.' });
+  const mail = await sendOwnerEmail(item);
+  item.emailed = mail.emailed;
+  writeJson('messages.json', messages);
+  res.json({ ok: true, emailed: mail.emailed, via: mail.via });
+});
+
+app.post('/api/payments/:id/status', requireAdmin, async (req, res) => {
+  const { payments, order } = findOrder(req.params.id);
+  if (!order) return res.status(404).json({ error: 'Order not found.' });
+  const status = String((req.body || {}).status || '');
+  if (!['Paid', 'Under Review', 'Failed', 'Awaiting Verification', 'Pending'].includes(status)) return res.status(400).json({ error: 'Invalid status.' });
+  order.status = status;
+  if (status === 'Paid') { order.paidAt = new Date().toISOString(); savePayments(payments); await notifyOwnerPaid(order); }
+  else savePayments(payments);
+  res.json(order);
 });
 
 app.listen(PORT, () => {
