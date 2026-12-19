@@ -35,6 +35,7 @@ const DATA_DIR = path.join(__dirname, 'data');
 const OWNER_EMAIL = process.env.OWNER_EMAIL || 'mibraryounasali@gmail.com';
 
 app.use(express.json());
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- Storage layer ----------

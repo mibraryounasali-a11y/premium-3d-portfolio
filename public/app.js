@@ -862,8 +862,9 @@ async function adminSetStatus(id, status) {
   let buffer = '';
   function checkHash() {
     const h = String(location.hash || '').toLowerCase();
-    if (h === '#admin' || h === '#/admin') {
-      history.replaceState(null, '', location.pathname + location.search);
+    const p = String(location.pathname || '').toLowerCase().replace(/\/+$/, '');
+    if (h === '#admin' || h === '#/admin' || p === '/admin') {
+      history.replaceState(null, '', '/admin');
       openAdmin();
     }
   }
