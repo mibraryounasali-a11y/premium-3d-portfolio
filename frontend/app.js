@@ -611,23 +611,22 @@ let refreshSeq = 0;
 async function refreshUser() {
   const seq = ++refreshSeq;
   const sentToken = localStorage.getItem('pf_user_token');
-  try {
-    const r = await fetch(apiUrl('auth/me'), { headers: authHeaders() });
-    if (seq !== refreshSeq) return currentUser;
-    if (r.ok) {
-      currentUser = (await r.json()).user;
-    } else if (localStorage.getItem('pf_user_token') === sentToken) {
-      await new Promise((res) => setTimeout(res, 900));
-      if (seq !== refreshSeq || localStorage.getItem('pf_user_token') !== sentToken) return currentUser;
-      const r2 = await fetch(apiUrl('auth/me'), { headers: authHeaders() });
+  if (!sentToken) { currentUser = null; renderAuthState(); return null; }
+  let lastStatus = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise((res) => setTimeout(res, attempt * 1200));
+    if (seq !== refreshSeq || localStorage.getItem('pf_user_token') !== sentToken) return currentUser;
+    try {
+      const r = await fetch(apiUrl('auth/me'), { headers: authHeaders() });
       if (seq !== refreshSeq) return currentUser;
-      if (r2.ok) currentUser = (await r2.json()).user;
-      else if (localStorage.getItem('pf_user_token') === sentToken) {
-        currentUser = null;
-        localStorage.removeItem('pf_user_token');
-      }
-    }
-  } catch (e) { if (seq === refreshSeq && !sentToken) currentUser = null; }
+      if (r.ok) { currentUser = (await r.json()).user; renderAuthState(); return currentUser; }
+      lastStatus = r.status;
+    } catch (e) { lastStatus = 0; }
+  }
+  if (seq === refreshSeq && localStorage.getItem('pf_user_token') === sentToken && lastStatus === 401) {
+    currentUser = null;
+    localStorage.removeItem('pf_user_token');
+  }
   renderAuthState();
   return currentUser;
 }
@@ -658,6 +657,12 @@ function hideDashPage(pageId) {
 }
 
 async function openUserDashboard() {
+  if (currentUser && localStorage.getItem('pf_user_token')) {
+    showDashPage('userDashPage');
+    loadUserDashboard();
+    refreshUser();
+    return;
+  }
   const user = await refreshUser();
   if (!user) { openAuth('login'); return; }
   showDashPage('userDashPage');
