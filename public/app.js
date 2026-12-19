@@ -607,12 +607,20 @@ function renderAuthState() {
     document.getElementById('userWelcomeName').textContent = currentUser.name.split(' ')[0];
   }
 }
+let refreshSeq = 0;
 async function refreshUser() {
+  const seq = ++refreshSeq;
+  const sentToken = localStorage.getItem('pf_user_token');
   try {
     const r = await fetch(apiUrl('auth/me'), { headers: authHeaders() });
-    currentUser = r.ok ? (await r.json()).user : null;
-    if (!r.ok) localStorage.removeItem('pf_user_token');
-  } catch (e) { currentUser = null; }
+    if (seq !== refreshSeq) return currentUser;
+    if (r.ok) {
+      currentUser = (await r.json()).user;
+    } else if (localStorage.getItem('pf_user_token') === sentToken) {
+      currentUser = null;
+      localStorage.removeItem('pf_user_token');
+    }
+  } catch (e) { if (seq === refreshSeq && !sentToken) currentUser = null; }
   renderAuthState();
   return currentUser;
 }
