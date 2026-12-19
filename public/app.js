@@ -617,8 +617,15 @@ async function refreshUser() {
     if (r.ok) {
       currentUser = (await r.json()).user;
     } else if (localStorage.getItem('pf_user_token') === sentToken) {
-      currentUser = null;
-      localStorage.removeItem('pf_user_token');
+      await new Promise((res) => setTimeout(res, 900));
+      if (seq !== refreshSeq || localStorage.getItem('pf_user_token') !== sentToken) return currentUser;
+      const r2 = await fetch(apiUrl('auth/me'), { headers: authHeaders() });
+      if (seq !== refreshSeq) return currentUser;
+      if (r2.ok) currentUser = (await r2.json()).user;
+      else if (localStorage.getItem('pf_user_token') === sentToken) {
+        currentUser = null;
+        localStorage.removeItem('pf_user_token');
+      }
     }
   } catch (e) { if (seq === refreshSeq && !sentToken) currentUser = null; }
   renderAuthState();
