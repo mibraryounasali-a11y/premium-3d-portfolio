@@ -10,9 +10,12 @@ window.apiUrl = function (path) { const p = String(path); const full = p.startsW
     try {
       const token = localStorage.getItem('pf_admin_token');
       if (token && typeof url === 'string' && url.includes('/api/')) {
-        opts.headers = Object.assign({}, opts.headers || {}, { Authorization: 'Bearer ' + token });
+        opts.headers = Object.assign({}, opts.headers || {});
+        if (!opts.headers.Authorization) opts.headers.Authorization = 'Bearer ' + token;
       }
     } catch (e) { /* ignore */ }
     return origFetch(url, opts);
   };
 })();
+
+window.GOOGLE_CLIENT_ID = "572625044255-di5cti1u65e7n13c44cnjufatus372pd.apps.googleusercontent.com";

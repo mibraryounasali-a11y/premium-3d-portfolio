@@ -903,6 +903,37 @@ document.addEventListener('DOMContentLoaded', () => {
       status.textContent = 'Network problem. Please check your connection and try again.';
     }
   }
+  async function handleGoogleCredential(response) {
+    const statusEls = [document.getElementById('loginStatus'), document.getElementById('registerStatus')];
+    try {
+      const r = await fetch(apiUrl('auth/google'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: response.credential }) });
+      const out = await r.json().catch(() => ({}));
+      if (r.ok && out.token) {
+        localStorage.setItem('pf_user_token', out.token);
+        currentUser = out.user;
+        renderAuthState();
+        closeAuthPages();
+        openUserDashboard();
+      } else {
+        statusEls.forEach((el) => { if (el) el.textContent = out.error || 'Google login failed. Please try again.'; });
+      }
+    } catch (err) {
+      statusEls.forEach((el) => { if (el) el.textContent = 'Network problem. Please check your connection and try again.'; });
+    }
+  }
+  function initGoogleButtons() {
+    if (!window.google || !window.google.accounts || !window.GOOGLE_CLIENT_ID) return false;
+    window.google.accounts.id.initialize({ client_id: window.GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+    ['googleBtnLogin', 'googleBtnRegister'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) window.google.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', width: 320 });
+    });
+    return true;
+  }
+  if (!initGoogleButtons()) {
+    let tries = 0;
+    const iv = setInterval(() => { tries += 1; if (initGoogleButtons() || tries > 40) clearInterval(iv); }, 250);
+  }
   const loginForm = document.getElementById('loginForm');
   if (loginForm) loginForm.addEventListener('submit', (e) => {
     const f = e.target;

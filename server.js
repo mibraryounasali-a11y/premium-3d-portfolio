@@ -779,6 +779,36 @@ app.post('/api/auth/login', (req, res) => {
   res.json({ ok: true, user: publicUser(user), token });
 });
 
+app.post('/api/auth/google', async (req, res) => {
+  const credential = String((req.body || {}).credential || '');
+  const clientId = process.env.GOOGLE_CLIENT_ID || '572625044255-di5cti1u65e7n13c44cnjufatus372pd.apps.googleusercontent.com';
+  if (!credential) return res.status(400).json({ error: 'Google credential missing.' });
+  let info;
+  try {
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
+    info = await r.json().catch(() => ({}));
+    if (!r.ok) return res.status(401).json({ error: 'Google login could not be verified.' });
+  } catch (e) {
+    return res.status(502).json({ error: 'Google verification is unavailable right now. Please try again.' });
+  }
+  if (!info || info.aud !== clientId) return res.status(401).json({ error: 'Google login could not be verified for this website.' });
+  if (String(info.email_verified) !== 'true' || !info.email) return res.status(401).json({ error: 'Your Google email is not verified.' });
+  const email = String(info.email).trim().toLowerCase();
+  const users = loadUsers();
+  let user = users.find((u) => u.googleSub && u.googleSub === info.sub) || users.find((u) => u.email === email);
+  if (!user) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    user = { id: newId(), name: String(info.name || email.split('@')[0]).slice(0, 120), email, mobile: '', salt, hash: hashPassword(crypto.randomBytes(24).toString('hex'), salt), tokenVersion: 0, googleSub: info.sub, provider: 'google', createdAt: new Date().toISOString() };
+    users.push(user);
+    await saveUsers(users);
+  } else if (!user.googleSub) {
+    user.googleSub = info.sub;
+    await saveUsers(users);
+  }
+  const token = setUserCookie(res, user);
+  res.json({ ok: true, user: publicUser(user), token });
+});
+
 app.post('/api/auth/logout', async (req, res) => {
   const user = getUser(req);
   if (user) {

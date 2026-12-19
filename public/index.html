@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muhammad Ibrar | Full Stack Developer</title>
 <meta name="description" content="Premium futuristic portfolio of Muhammad Ibrar, Full Stack Developer, Backend Engineer and Mobile App Developer.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=20261219d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=20261219e">
 </head>
 <body>
 <div id="loading"><div class="loader-wrap"><div class="loader-ring"></div><img class="loader-avatar" width="96" height="96" src="assets/avatar-3d.jpg" alt=""></div><p class="loader-text">LOADING PORTFOLIO</p><div class="loader-track"><div class="loader-bar"></div></div></div>
@@ -271,6 +271,8 @@
     <div class="glass auth-card auth-card-login">
       <h2 class="auth-heading">Welcome <span class="grad-text">Back</span></h2>
       <p class="dash-sub">Login to track your orders, check payment status and see your messages in your own dashboard.</p>
+      <div id="googleBtnLogin" class="google-btn-wrap"></div>
+      <div class="auth-divider"><span>or login with email</span></div>
       <form id="loginForm">
         <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
         <label>Password<span class="pw-wrap"><input name="password" type="password" required autocomplete="current-password" placeholder="Your password"><button type="button" class="pw-eye" onclick="togglePw(this)" aria-label="Show password">👁</button></span></label>
@@ -294,6 +296,8 @@
         <li>💳 See payment status: pending, verified or paid</li>
         <li>✉️ Keep your messages and replies in one place</li>
       </ul>
+      <div id="googleBtnRegister" class="google-btn-wrap"></div>
+      <div class="auth-divider"><span>or create account with email</span></div>
       <form id="registerForm">
         <label>Full Name<input name="name" required autocomplete="name" placeholder="Your full name"></label>
         <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
@@ -508,9 +512,10 @@
   <p><button class="ghost" type="button" onclick="closeModal('manageModal')">Close</button></p>
 </div></div>
 
-<script src="js/gsap.min.js?v=20261219d" defer></script>
-<script src="config.js?v=20261219d"></script>
-<script src="app.js?v=20261219d" defer></script>
-<script type="module" src="js/office.js?v=20261219d"></script>
+<script src="js/gsap.min.js?v=20261219e" defer></script>
+<script src="config.js?v=20261219e"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="app.js?v=20261219e" defer></script>
+<script type="module" src="js/office.js?v=20261219e"></script>
 </body>
 </html>

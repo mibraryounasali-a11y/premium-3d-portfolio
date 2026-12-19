@@ -17,3 +17,5 @@ window.apiUrl = function (path) { const p = String(path); const full = p.startsW
     return origFetch(url, opts);
   };
 })();
+
+window.GOOGLE_CLIENT_ID = "572625044255-di5cti1u65e7n13c44cnjufatus372pd.apps.googleusercontent.com";
